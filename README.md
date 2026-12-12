@@ -92,3 +92,9 @@ New imported data starts in file order. The synthetic shaft case uses lot weight
 Use Import CSV to confirm the eight mappings and date format before loading an inspection CSV. Try the practice CSV for a synthetic walk-through. The default date format for real files is ISO. Choose day-first or month-first explicitly for slash-separated dates. Export as comma-separated text, one reading per row, with millimetres and absolute limits. Only the gauge or sheet field can be marked absent, and every record must supply at least one of the two. Column guesses are editable. Check them against the source.
 
 Checks cover every data record and show the first four record positions per issue type. The numbers exclude the header and blank lines. No invalid rows are filtered out to produce a partial import. Unused columns stay out of case exports. A local counts-only summary omits values, identifiers, filenames and dates. It still needs the shop's permission before sharing. The format check cannot verify that the export includes every use of a tool or that a gauge matches the record. The CLI and comparison CSV retain their strict original schemas.
+
+## Public demo
+
+Vercel runs `node prepare-demo.cjs` at the repository root and serves only `public-demo/`. Rebuild and commit the updated `dist/` files after changes to the app. The public build reads a fixed list of files from that snapshot. It excludes the source archive, command-line script, tests and project files. Anyone with the URL can inspect the HTML, JavaScript and bundled examples sent to their browser.
+
+Use `/shop` for the steel pin simulation and `/lab` for the optical calibration example. Use the supplied examples for feedback. Keep confidential shop records in an approved offline environment.

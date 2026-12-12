@@ -1,0 +1,39 @@
+// Publish only browser assets. Never expose the repository root or all of dist/.
+const fs = require('node:fs');
+const path = require('node:path');
+const assert = require('node:assert/strict');
+const folder = path.join(__dirname, 'public-demo');
+const files = [
+  'index.html', 'workspace.html', 'Gaugeback-offline.html', 'Gaugeback-NIST.zip',
+  'Inter-OFL.txt', '400Regular.woff', '700Bold.woff', 'home.css', 'motion.css',
+  'sample.js', 'home.js', 'silk.svg', 'avatars.svg', 'mark.svg'
+];
+
+function publicPage(name, html) {
+  if (name === 'index.html') {
+    html = html.replace(/<a href="\.\/Gaugeback-source\.zip" download>.*?<\/a>/g, '');
+    html = html.replace('Public NIST datasets</a>', 'Public NIST datasets</a>\n' +
+      '        <a href="./workspace.html?open=pins"><i data-icon="gauge"></i>For manufacturers</a>\n' +
+      '        <a href="./workspace.html?open=optics"><i data-icon="book"></i>For calibration labs</a>');
+    html = html.replace('Review your first case.', 'Try a sample inspection.')
+      .replace('href="./workspace.html?open=import"><i data-icon="upload"></i>Import CSV', 'href="./workspace.html?open=tryimport"><i data-icon="play"></i>Try sample CSV');
+    html = html.replace('The review runs in your browser.', 'Use the supplied examples for feedback. Keep confidential records on an approved offline workstation. The review runs in your browser.');
+    assert(html.includes('For manufacturers') && html.includes('For calibration labs'));
+  } else {
+    html = html.replace(/<h3>Batch processing<\/h3>.*?Download source ZIP<\/a>/g, '');
+    assert(html.includes('Download offline app'));
+  }
+  assert(!/Gaugeback-source\.zip|gaugeback\.cjs|Source and tests|Download batch script|Download source ZIP/i.test(html), 'Remove private download links before publishing');
+  return html;
+}
+
+const assets = files.map(name => {
+  const input = path.join(__dirname, 'dist', name);
+  assert(fs.lstatSync(input).isFile(), 'Expected a regular file');
+  const contents = name.endsWith('.html') ? publicPage(name, fs.readFileSync(input, 'utf8')) : fs.readFileSync(input);
+  return [name,contents];
+});
+fs.rmSync(folder, { force: true, recursive: true });
+fs.mkdirSync(folder);
+for(const [name, contents] of assets) fs.writeFileSync(path.join(folder, name), contents);
+console.log('Prepared ' + files.length + ' public demo assets.');

@@ -23,3 +23,7 @@ node_modules/
 coverage/
 .DS_Store
 Thumbs.db
+
+# Generated public demo and local Vercel metadata
+/public-demo/
+.vercel/
