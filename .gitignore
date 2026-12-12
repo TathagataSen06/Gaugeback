@@ -1,0 +1,25 @@
+# Local imports, review exports and case notes
+/private/
+/local/
+/cases/
+/imports/
+/exports/
+*.csv
+!dist/datasets/*.csv
+*.json
+!src/nist.json
+!package.json
+!package-lock.json
+*.xlsx
+*.xls
+*.pdf
+*.log
+*.pem
+*.key
+.env
+.env.*
+.openai/
+node_modules/
+coverage/
+.DS_Store
+Thumbs.db

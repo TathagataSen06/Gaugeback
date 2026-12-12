@@ -1,0 +1,113 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#ffffff">
+<meta name="referrer" content="no-referrer">
+<meta name="description" content="Trace inspection records after a gauge fails calibration. Replay a sample case, review missing gauge IDs and export a report on your device.">
+<title>Gaugeback — Calibration impact review</title>
+<link rel="icon" href="./mark.svg">
+<link rel="preload" href="./700Bold.woff" as="font" type="font/woff" crossorigin>
+<link rel="stylesheet" href="./motion.css">
+<link rel="stylesheet" href="./home.css">
+<script defer src="./sample.js"></script>
+<script defer src="./home.js"></script>
+</head>
+<body>
+<a href="#main" class="skip">Skip to content</a>
+<header class="shell mast" id="top">
+  <a class="brand" href="./"><img src="./mark.svg" alt="" width="34" height="34">Gaugeback</a>
+  <nav id="menu" aria-label="Main">
+    <a href="#product">Product</a>
+    <a href="#workflow">How it works</a>
+    <div class="more">
+      <button aria-expanded="false" aria-controls="downloads" id="resource">Resources <i data-icon="down"></i></button>
+      <div class="dropdown" id="downloads" hidden>
+        <a href="./workspace.html?open=optics"><i data-icon="list"></i>Public NIST datasets</a>
+        <a href="./workspace.html?open=method"><i data-icon="book"></i>Review guide</a>
+        <a href="./workspace.html?open=tryimport"><i data-icon="upload"></i>Practice CSV import</a>
+        <a href="./workspace.html?open=practice"><i data-icon="list"></i>Compare reviews</a>
+        <a href="./Gaugeback-offline.html" download><i data-icon="download"></i>Offline app</a>
+        <a href="./Gaugeback-NIST.zip" download><i data-icon="download"></i>Study CSV files</a>
+        <a href="./Gaugeback-source.zip" download><i data-icon="code"></i>Source and tests</a>
+      </div>
+    </div>
+    <a href="#faq">FAQ</a>
+  </nav>
+  <a class="pill small" href="./workspace.html">Open workspace</a>
+  <button class="toggle" aria-label="Navigation menu" aria-expanded="false" aria-controls="menu"><i data-icon="menu"></i></button>
+</header>
+<main id="main">
+  <section class="shell hero" aria-labelledby="headline">
+    <h1 id="headline"><span>A gauge failed.</span><span>What’s affected?</span></h1>
+    <div class="intro">
+      <p>Trace past inspections, spot readings that could cross a limit, and find missing gauge IDs.</p>
+      <button class="pill" data-tour><i data-icon="play"></i>Try the demo</button>
+    </div>
+  </section>
+  <section class="shell stage ribbon" aria-label="Interactive sample workspace" id="product">
+    <div class="preview">
+      <aside>
+        <div class="brand"><img src="./mark.svg" width="25" height="25" alt="">Gaugeback</div>
+        <div class="tools" aria-label="Sample views">
+          <button data-view="overview" aria-pressed="true"><i data-icon="grid"></i>Overview</button>
+          <button data-view="records" aria-pressed="false"><i data-icon="list"></i>Inspections</button>
+          <button data-view="gauges" aria-pressed="false"><i data-icon="gauge"></i>Gauges</button>
+          <button data-view="evidence" aria-pressed="false"><i data-icon="layers"></i>Evidence</button>
+          <button data-view="reports" aria-pressed="false"><i data-icon="file"></i>Reports</button>
+        </div>
+        <a class="sample-note" href="./workspace.html?open=optics"><i data-icon="book"></i>Public data</a>
+      </aside>
+      <div class="desk">
+        <div class="desk-head">
+          <div class="desk-title"><h2 id="panelTitle">Overview</h2><span class="tag">Sample data</span></div>
+          <div class="date"><i data-icon="calendar"></i>
+            <label for="days" class="sr">Sample review dates</label>
+            <select id="days"><option value="20">Nov 1 – 20, 2026</option><option value="14">Nov 7 – 20, 2026</option><option value="7">Nov 14 – 20, 2026</option></select>
+            <i data-icon="down"></i>
+          </div>
+        </div>
+        <div id="screen"></div>
+      </div>
+    </div>
+    <noscript>Enable JavaScript to preview the sample case.</noscript>
+  </section>
+  <section id="workflow" class="shell section">
+    <h2>Trace the readings.<br>Check the evidence.</h2>
+    <div class="flow">
+      <article>
+        <div class="study apricot"><b>+25 µm</b><span>Simulated gauge error</span><div class="sculpture" aria-hidden="true"></div></div>
+        <h3>Replay the inspection</h3>
+        <p>Set the gauge error and see which readings could cross a limit.</p>
+        <button class="text-btn" data-tour>Test an error range</button>
+      </article>
+      <article>
+        <div class="study blush"><div class="sculpture" aria-hidden="true"></div><b>4 sheets</b><span>Missing IDs in the sample</span></div>
+        <h3>Trace missing IDs</h3>
+        <p>Start with the original sheets most likely to change your review.</p>
+        <button class="text-btn" data-show="evidence">See the evidence queue</button>
+      </article>
+      <article>
+        <div class="study night"><b>1 report</b><span>Assumptions, flags and history</span><div class="sculpture" aria-hidden="true"></div></div>
+        <h3>Document the findings</h3>
+        <p>Save the calculations and evidence for a quality engineer to check.</p>
+        <button class="text-btn" data-show="reports">View report options</button>
+      </article>
+    </div>
+  </section>
+  <section id="faq" class="shell section faq">
+    <h2>Questions<span aria-hidden="true">?</span></h2>
+    <div>
+      <details><summary>What happens when a gauge fails calibration?</summary><p>A quality team may need to review earlier inspections made with that gauge. Gaugeback applies the error assumptions you choose to each reading and shows which results could cross a specification limit. The team verifies the evidence and makes the decision.</p></details>
+      <details><summary>What data do I need?</summary><p>Use a CSV of accepted numeric readings in millimetres. Match the reading ID, date, lot, measured value and both limits. You can review the proposed matches before importing. Include the gauge ID or a sheet reference for each reading. Keep each review to one characteristic and instrument range.</p><button class="text-btn" id="template">Download sample CSV</button></details>
+      <details><summary>Do my inspection files leave my computer?</summary><p>The review runs in your browser. The app reads files on your device and keeps the current case in memory. Save your case before closing it. For a disconnected workstation, <a href="./Gaugeback-offline.html" download>download the offline app</a>.</p></details>
+      <details><summary>Does a flag mean a part is defective?</summary><p>No. A flag means a reading could cross a limit under your chosen assumptions. The review cannot establish an instrument’s actual past error. Your quality team checks the scope, uncertainty and original evidence before any product decision.</p></details>
+      <details><summary>Can I try it without company records?</summary><p>Yes. <a href="./workspace.html?open=optics">Try three NIST datasets</a> to reproduce a control chart, test a steel-pin scenario or trace probe IDs. The dashboard uses simulated shaft measurements and illustrative reviewer profiles. <a href="./workspace.html">Open the sample workspace</a> to explore the readings, change the assumptions and export a report.</p></details>
+    </div>
+  </section>
+  <section class="shell closing ribbon"><h2>Review your first case.</h2><a class="pill" href="./workspace.html?open=import"><i data-icon="upload"></i>Import CSV</a></section>
+</main>
+<footer class="shell"><a class="brand" href="#top"><img src="./mark.svg" alt="" width="29" height="29">Gaugeback</a><a href="./workspace.html?open=method">Review guide</a><a href="./Gaugeback-offline.html" download>Offline app</a><a href="./Gaugeback-source.zip" download>Source and tests</a></footer>
+<dialog id="detail" aria-labelledby="dialogTitle"><div class="dialog-head"><span id="context">Sample case</span><button aria-label="Close" data-close><i data-icon="close"></i></button></div><div id="content"></div></dialog>
+</body></html>

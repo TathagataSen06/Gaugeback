@@ -1,0 +1,35 @@
+/* Shared dashboard surfaces and motion */
+:root{--ease:cubic-bezier(.16,1,.3,1);--silk:url(silk.svg);--petal:linear-gradient(115deg,#ffdfc7 0%,#f9d4df 46%,#d8ceff 100%);--paper:#f8f8f9;--edge:#ebebed}
+@keyframes cascade{from{opacity:0;transform:translateY(15px)}to{opacity:1;transform:none}}
+@keyframes unveil{from{clip-path:inset(0 0 100%);transform:translateY(25%)}to{clip-path:inset(-10%);transform:none}}
+@keyframes surfaceIn{from{opacity:.3;transform:translateY(32px) scale(.977)}to{opacity:1;transform:none}}
+@keyframes glow{0%{transform:translate(-4%,-6%) scale(1.15)}50%{transform:translate(6%,3%) scale(1.29) rotate(3deg)}100%{transform:translate(-3%,7%) scale(1.25) rotate(-5deg)}}
+@keyframes swipe{from{transform:scaleX(0)}to{transform:scaleX(1)}}
+@keyframes revealChart{from{clip-path:inset(-10% 100% -10% -2%)}to{clip-path:inset(-10% -2%)}}
+@keyframes appear{from{opacity:0}to{opacity:1}}
+@keyframes floatIn{from{opacity:0;transform:translateY(18px) scale(.965)}to{opacity:1;transform:none}}
+.ribbon{isolation:isolate;position:relative;border-radius:26px;overflow:clip;background:var(--petal);padding:clamp(22px,2.9vw,48px)}
+.ribbon:before{content:"";position:absolute;inset:0;z-index:-1;background:var(--silk) center/100% 100%;pointer-events:none;animation:glow 14s ease-in-out infinite alternate}
+.surface{display:grid;grid-template-columns:clamp(180px,16vw,226px) minmax(0,1fr);background:white;border-radius:18px;box-shadow:0 20px 70px -20px #6740603a,0 4px 14px -4px #71365821;animation:surfaceIn .74s var(--ease) both}
+.rail{border-right:1px solid var(--edge);padding:24px 14px;min-width:0}
+.pin{position:sticky;top:20px}
+.desk{padding:clamp(16px,2vw,30px);min-width:0}
+body{font-synthesis:none;-webkit-font-smoothing:antialiased}
+body:has(dialog[open]){overflow:hidden}
+::selection{background:#ffcdbb;color:#111}
+:where(button,a){touch-action:manipulation;transition:transform .35s var(--ease),box-shadow .25s,background-color .22s,color .22s}
+:where(button,a):active:not(:disabled){transform:scale(.97)}
+:where(.bar,.mast){animation:cascade .62s var(--ease) both}
+:where(#head,.headline) h1{animation:unveil .6s var(--ease) both}
+:where(.actions,.head-actions){animation:cascade .6s .1s var(--ease) both}
+dialog[open]{animation:floatIn .38s var(--ease)}
+dialog[open]::backdrop{animation:appear .22s ease-out}
+dialog[open] :is(.inside,.pane,.guide,#content){animation:cascade .38s var(--ease)}
+:where(.stats,.metrics)>*{animation:cascade .56s calc(var(--i,0)*65ms + .08s) var(--ease) backwards}
+@media(max-width:1020px){
+ .ribbon{padding:22px}.surface{display:block}.rail{border-right:0;border-bottom:1px solid var(--edge);padding:14px}.pin{position:static}
+}
+@media(max-width:700px){
+ .ribbon{border-radius:19px;padding:16px 10px}.surface{border-radius:12px}.desk{padding:13px 11px}.rail{padding:12px 10px}
+}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{transition:none!important;animation:none!important;scroll-behavior:auto!important}}
