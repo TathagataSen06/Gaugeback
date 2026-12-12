@@ -1,0 +1,6 @@
+.server-tools{display:flex;align-items:center;gap:8px 15px;flex-wrap:wrap;margin:12px 0 18px;font-size:.86rem;line-height:1.45}
+.server-tools button,.server-tools a{color:#543064;background:transparent;text-decoration:underline;text-underline-offset:3px;font-size:inherit;cursor:pointer;border:none;padding:2px 0;border-radius:0;letter-spacing:-.015em}
+.server-tools button:disabled{opacity:.6}
+.server-result{flex-basis:100%;font-size:.88rem;color:#49364e}
+.server-result:empty{display:none}
+.dropdown{max-height:67dvh;overflow-y:auto}

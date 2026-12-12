@@ -31,9 +31,13 @@ const assets = files.map(name => {
   const input = path.join(__dirname, 'dist', name);
   assert(fs.lstatSync(input).isFile(), 'Expected a regular file');
   const contents = name.endsWith('.html') ? publicPage(name, fs.readFileSync(input, 'utf8')) : fs.readFileSync(input);
-  return [name,contents];
+  return [name, ['index.html','home.js','workspace.html'].includes(name)
+    ? require('./web/attach.cjs')(name,contents.toString()) : contents];
 });
+for(const name of ['feedback.html','feedback.js','inbox.html','inbox.js','research.css','check.css','check.js']){
+  assets.push([name,fs.readFileSync(path.join(__dirname,'web',name))]);
+}
 fs.rmSync(folder, { force: true, recursive: true });
 fs.mkdirSync(folder);
 for(const [name, contents] of assets) fs.writeFileSync(path.join(folder, name), contents);
-console.log('Prepared ' + files.length + ' public demo assets.');
+console.log('Prepared ' + assets.length + ' public demo assets.');
