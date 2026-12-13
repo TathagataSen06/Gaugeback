@@ -3,6 +3,7 @@
 const {DatabaseSync}=require('node:sqlite');
 const {randomUUID,randomBytes,createCipheriv,createDecipheriv}=require('node:crypto');
 const fs=require('node:fs'),path=require('node:path');
+const safety=require('./safety.cjs');
 const GB=require('../src/engine.js');
 const compare=require('../src/compare.js');
 const {demo,rings}=require('../src/examples.js');
@@ -33,6 +34,8 @@ function vault(folder){
   if(key.length!==32)throw Error('Invalid workstation key.');
   const db=new DatabaseSync(dbFile);
   db.exec('PRAGMA secure_delete=ON; PRAGMA busy_timeout=3000; CREATE TABLE IF NOT EXISTS snapshots (id TEXT NOT NULL, version INTEGER NOT NULL, saved TEXT NOT NULL, label BLOB NOT NULL, body BLOB NOT NULL, PRIMARY KEY(id,version))');
+  let log;
+  try{log=safety.history(db,key)}catch(e){db.close();throw e}
   const last=db.prepare('SELECT MAX(version) AS v FROM snapshots WHERE id=?');
   const find=db.prepare('SELECT * FROM snapshots WHERE id=? AND version=?');
   const insert=db.prepare('INSERT INTO snapshots(id,version,saved,label,body) VALUES(?,?,?,?,?)');
@@ -50,11 +53,13 @@ function vault(folder){
   }
   function change(fn){
     db.exec('BEGIN IMMEDIATE');
-    try{const result=fn();db.exec('COMMIT');return result}
+    try{const result=fn();db.exec('COMMIT');return {...result,backup:safety.backup(db,key,folder)}}
     catch(e){db.exec('ROLLBACK');throw e}
   }
   function run(action,input){
     const {id,version}=input;
+    if(action==='audit')return log.read();
+    if(action==='backup')return safety.backup(db,key,folder);
     if(action==='list')return {versions:all.all().map(({id,version,saved,label})=>{
       const b=Buffer.from(label);
       const box=createDecipheriv('aes-256-gcm',key,b.subarray(0,12));
@@ -64,7 +69,7 @@ function vault(folder){
     if(action==='load')return read(id,version);
     if(action==='delete')return change(()=>{
       requireThat(typeof id==='string'&&Number.isSafeInteger(version)&&last.get(id).v===version,'Refresh before removing a case.',409);
-      remove.run(id);return {removed:true};
+      remove.run(id);log.record('delete',id,version);return {removed:true};
     });
     if(action==='save'){
       requireThat(typeof input.title==='string' && input.title.trim().length>0 && input.title.length<=80,'Give the case a short label.');
@@ -80,6 +85,7 @@ function vault(folder){
         title.setAAD(aad(target,v,'label'+saved));
         const label=Buffer.concat([title.update(input.title.trim(),'utf8'),title.final()]);
         insert.run(target,v,saved,Buffer.concat([nonce,title.getAuthTag(),label]),Buffer.concat([iv,box.getAuthTag(),enc]));
+        log.record(v===1?'create':'revision',target,v);
         return {id:target,version:v,saved,counts:replay.counts};
       });
     }

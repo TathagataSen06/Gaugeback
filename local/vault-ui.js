@@ -30,6 +30,8 @@
      '<div class="pilot-end"><button type="button" class="btn" id="newCase">'+(current?'Save separate case':'Save case locally')+'</button>'+
      (current?'<button type="button" class="btn primary" id="reviseCase">Save revision</button>':'')+'</div>'+
      '<button class="link more" type="button" id="localCheck">Replay on this workstation</button><p id="localResult" role="status"></p>'+
+     '<div class="pilot-end"><button class="btn" id="localBackup">Back up now</button> <button class="btn" id="localAudit">Export activity</button></div>'+
+     '<p>Each save and deletion triggers a backup. The latest seven copies can contain deleted records. Export counts shares no IDs. Only send totals with permission.</p>'+
      '<h3>Saved revisions</h3><div id="revisions"></div>',true);
    const name=$('#vaultName');name.value=current?.title||'';
    async function persist(revise){
@@ -42,7 +44,8 @@
        current={rows,id:reply.id,version:reply.version,title:label};dirty=false;
      }
      if(name.isConnected)modal.close();
-     toast('Saved locally · revision '+reply.version);
+     if(reply.backup.ok)toast('Saved locally · revision '+reply.version+' · backed up');
+     else alert('Saved locally, but the backup failed. Check disk space and access, then use Back up now.');
    }
    $('#newCase').onclick=action(()=>persist(false));
    if(current)$('#reviseCase').onclick=action(()=>persist(true));
@@ -51,6 +54,12 @@
      const result=await call('replay',{doc:doc()});
      out.textContent=result.counts.flag+' flagged · '+result.counts.gap+' unlinked · '+result.sheets+' sheets to check';
    });
+   $('#localBackup').onclick=action(async()=>{
+     const b=await call('backup');
+     if(!b.ok)throw Error('Backup failed. Check storage and folder access.');
+     $('#localResult').textContent='Backup verified · '+new Date(b.at).toLocaleString();
+   });
+   $('#localAudit').onclick=action(async()=>save('Gaugeback-local-activity.json',JSON.stringify(await call('audit'),null,2),'application/json'));
    const container=$('#revisions');
    if(!versions.length)container.textContent='No saved cases yet.';
    const seen=new Set();
@@ -74,9 +83,14 @@
        toast(latest?'Opened saved case':'Earlier version · save changes as a separate case');
      });
      add('Export results',async()=>save('Gaugeback-r'+version+'.csv',(await call('export',{id,version})).csv,'text/csv'));
+     add('Export counts',async()=>{
+       const {counts}=await call('replay',{id,version});
+       save('Gaugeback-counts.json',JSON.stringify({format:'GB-counts-1',counts}),'application/json');
+     });
      if(latest)add('Delete case',async()=>{
-       if(!confirm('Permanently remove all saved revisions of this case from the workstation?'))return;
-       await call('delete',{id,version});
+       if(!confirm('Delete all live revisions? Copies can remain in the last seven backups and in exports.'))return;
+       const reply=await call('delete',{id,version});
+       if(!reply.backup.ok)alert('Case deleted. Backup failed. Check the backup folder.');
        if(current?.id===id){current=null;dirty=true}
        await show();
      });

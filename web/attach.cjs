@@ -12,7 +12,8 @@ module.exports=function attach(name,s){
   if(name==='index.html'){
     s=s.replace('<a href="#faq">FAQ</a>','<a href="/feedback.html">Give feedback</a>')
       .replace('<a href="./workspace.html?open=method">Review guide</a>','<a href="#faq">FAQ</a><a href="/feedback.html">Request a conversation</a>');
-    assert(s.includes('Give feedback'));
+    s=s.replace('Public NIST datasets</a>', 'Public NIST datasets</a><a href="/teams.html"><i data-icon="list"></i>Company workspace</a>');
+    assert(s.includes('Give feedback')&&s.includes('Company workspace'));
   }
   if(name==='home.js'){
     s=s.replace('<div class="step-nav"><button class="text-btn" data-close>Close demo', tools('shafts')+'<div class="step-nav"><button class="text-btn" data-close>Close demo');

@@ -1,4 +1,5 @@
 'use strict';
+const company=document.querySelector('#company');
 let token=location.hash.slice(1);
 history.replaceState(null,'',location.pathname);
 const rows=document.querySelector('#rows'), note=document.querySelector('#note'), refresh=document.querySelector('#refresh');
@@ -28,7 +29,7 @@ function display(list){
   }
 }
 function lock(){
-  token='';refresh.hidden=true;rows.replaceChildren();
+  token='';company.hidden=refresh.hidden=true;rows.replaceChildren();
   note.textContent='Open this inbox from private Fieldwork. Access lasts ten minutes.';
 }
 let busy=false;
@@ -44,10 +45,21 @@ async function load(body){
     const json=await res.json();
     if(!token||res.status===401)return lock();
     if(!res.ok)throw Error(json.error);
-    refresh.hidden=false;display(json.requests);
+    company.hidden=refresh.hidden=false;display(json.requests);
   }catch(err){rows.replaceChildren();refresh.hidden=!token;note.textContent=err.message||'Inbox unavailable.'}
   finally{busy=false}
 }
+company.onclick=async()=>{
+  if(!token)return lock();
+  company.disabled=true;
+  try{
+    const r=await fetch('/api/team',{method:'POST',cache:'no-store',headers:{'Content-Type':'application/json','X-Gaugeback':'1'},body:JSON.stringify({action:'launch',ticket:token})});
+    if(r.status===401)return lock();
+    if(!r.ok)throw Error();
+    location.assign('/teams.html');
+  }catch{note.textContent='Could not open the company workspace. Refresh and try again.'}
+  finally{company.disabled=false}
+};
 refresh.onclick=()=>load();
 if(/^owner\.\d{13}\.[a-f0-9-]{36}\.[a-f0-9]{64}$/.test(token)){
   const remaining=Number(token.split('.')[1])+600000-Date.now();

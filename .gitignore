@@ -3,6 +3,7 @@
 /local/*
 !/local/cases.cjs
 !/local/start.cjs
+!/local/safety.cjs
 !/local/vault-ui.js
 *.sqlite*
 *.db

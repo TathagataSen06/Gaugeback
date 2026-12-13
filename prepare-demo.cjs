@@ -34,7 +34,7 @@ const assets = files.map(name => {
   return [name, ['index.html','home.js','workspace.html'].includes(name)
     ? require('./web/attach.cjs')(name,contents.toString()) : contents];
 });
-for(const name of ['feedback.html','feedback.js','inbox.html','inbox.js','research.css','check.css','check.js']){
+for(const name of ['teams.html','teams.js','teams.css','feedback.html','feedback.js','inbox.html','inbox.js','research.css','check.css','check.js']){
   assets.push([name,fs.readFileSync(path.join(__dirname,'web',name))]);
 }
 fs.rmSync(folder, { force: true, recursive: true });

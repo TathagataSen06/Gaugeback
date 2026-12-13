@@ -1,6 +1,6 @@
 # Gaugeback backend
 
-Use the [public demo](https://gaugeback.vercel.app) for examples and research conversations. Use the **local workstation** for approved, de-identified inspection data. The two stores are separate. There is no cloud sync of inspection cases.
+Use the [public demo](https://gaugeback.vercel.app) for examples and research conversations. Use the **local workstation** for approved, de-identified inspection data. Use the [company guide](TEAMS.md) for invitation-only collaboration, backup recovery and signed history. The stores are separate. There is no cloud sync of inspection cases.
 
 ## For the owner
 
@@ -21,7 +21,7 @@ npm run workstation
 1. Open the private address printed by the terminal on that computer. It binds to `127.0.0.1` on a random port. Keep this terminal private. Reopen the printed address after a page reload. Stop the service with Ctrl+C.
 2. Check the shaft example first. Choose **Local cases** and **Replay on this workstation**. With the default shaft settings expect 25 flagged and 14 unlinked readings. Use **Import CSV** for an approved copy with the [inspection columns](README.md#review-an-inspection-log).
 3. Enter a short de-identified label and choose **Save case locally**. Use **Save revision** after changes. Reopening an older revision allows saving a separate case. A stale write or deletion returns a conflict. Reopen the newest version before proceeding.
-4. **Export results** produces a plain CSV. Treat it and any JSON or HTML downloads as sensitive. **Delete case** removes every stored revision of that case. Downloads and backups need separate handling.
+4. **Export results** produces a plain CSV. Treat it and any JSON or HTML downloads as sensitive. **Delete case** removes every active revision. Deleted records can remain in the last seven backups and earlier downloads. See [workstation recovery](TEAMS.md#private-inspection-cases).
 
 The existing standalone `dist/Gaugeback-offline.html` also works by itself. It has no database connection. Save a JSON download before closing a standalone session.
 
@@ -31,7 +31,7 @@ On the workstation, `~/.gaugeback/cases.sqlite` holds encrypted case labels and 
 
 The server uses AES-256-GCM with a randomly generated key in `~/.gaugeback/workstation.key`. A person with access to both files can decrypt the records. Use a protected OS account and disk encryption. Stop the server before performing an approved backup. Store a protected copy of the key separately. Recovery requires the matching database and key in the original directory. The service refuses to generate a replacement key for an existing database. A lost key can make all saved cases unreadable.
 
-Local actions use JSON POST requests to `/vault/{list,save,load,replay,compare,export,delete}` with the matching loopback origin and session bearer. The session value is removed from the visible URL on launch. Requests are limited to 32,000,000 bytes. Case updates are SQLite transactions. Replays, comparisons and exports run against the current code. Preserve the reviewed export and software version separately if reproducibility matters.
+Local actions use JSON POST requests to `/vault/{list,save,load,replay,compare,export,delete,backup,audit}` with the matching loopback origin and session bearer. The session value is removed from the visible URL on launch. Requests are limited to 32,000,000 bytes. Case updates are SQLite transactions. Replays, comparisons and exports run against the current code. Preserve the reviewed export and software version separately if reproducibility matters.
 
 ## Hosted service
 
@@ -46,10 +46,13 @@ Vercel builds the public assets with `npm run build` and runs Node.js functions 
 
 POSTs require the production origin, `X-Gaugeback: 1` and JSON bodies up to 2 KiB. The server validates the exact fields and rejects files and extra data. See [request tests](tests/backend.test.js) for examples. The origin check limits browser calls. Owner access additionally requires a valid signed token.
 
+| `/api/team` | POST | Company accounts, handoffs, roles, activity and board recovery. |
+| `/api/team-backup` | GET | Scheduled company snapshots with a private cron credential. |
+
 ### Deployment and secrets
 
 - Keep the GitHub repository and Vercel Blob store private. The demo website itself is public. Keep the real credentials out of Git, browser code, test fixtures and logs.
-- Production needs `BLOB_READ_WRITE_TOKEN` for the private store, `GB_DATA_KEY` for encryption and keyed hashes, and an independent `GB_OWNER_KEY` for signing owner tickets. Both custom keys are 32 random bytes encoded as 64 lowercase hexadecimal characters. The owner signing secret must match the separate Fieldwork launcher. Keep the data key and Blob credentials out of Fieldwork.
+- Production needs `BLOB_READ_WRITE_TOKEN` for the private store, `GB_DATA_KEY` for encryption and keyed hashes, and an independent `GB_OWNER_KEY` for signing owner tickets. The team service also uses `GB_TEAM_KEY` and `CRON_SECRET`. All four custom keys are 32 random bytes encoded as 64 lowercase hexadecimal characters. The owner signing secret must match the separate Fieldwork launcher. Keep the data key and Blob credentials out of Fieldwork.
 - When changing the hostname, update the trusted origin in [server/http.js](server/http.js) and the redirect in Fieldwork together. Preview deployments have no need for production secrets.
 - Changing the data key without migrating encrypted records and keyed identifiers can make the inbox unusable. Rotate the owner key in both services together. Test with an isolated store before migrating anything.
 - After deployment, check [health](https://gaugeback.vercel.app/api/health), both public examples and the owner launcher. For an end-to-end smoke test, use a unique reserved `.invalid` address, verify the status change, erase that address only and refresh. Use no customer addresses in tests.
@@ -60,7 +63,7 @@ The research inbox is one bounded AES-256-GCM encrypted object in private Vercel
 
 This is a small research prototype. Keep usage within [Vercel Hobby limits](https://vercel.com/docs/plans/hobby) and [Blob allowances](https://vercel.com/docs/vercel-blob/usage-and-pricing). Exhausting a free allowance can interrupt service. The local workstation can continue offline. Review hosting terms and capacity before any commercial rollout.
 
-The workstation assumes one trusted local user. It has no multi-site user roles, automatic backups, immutable audit log or electronic sign-off. The hosted service has no customer case accounts. A flag is a prompt for review by qualified personnel. No result certifies calibration or authorizes product release.
+The workstation assumes one trusted local user. Backups and activity are local. Hosted roles apply to shared review totals only. There is no certified immutable archive or electronic sign-off. A flag is a prompt for review by qualified personnel. No result certifies calibration or authorizes product release.
 
 ## Developer checks
 

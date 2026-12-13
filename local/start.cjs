@@ -23,7 +23,7 @@ function start(folder){
       if(req.method==='GET'&&req.url==='/'){
         res.setHeader('Content-Type','text/html; charset=utf-8');res.end(html);return;
       }
-      const action=/^\/vault\/(list|load|save|delete|compare|export|replay)$/.exec(req.url)?.[1];
+      const action=/^\/vault\/(list|load|save|delete|compare|export|replay|audit|backup)$/.exec(req.url)?.[1];
       requireThat(action&&req.method==='POST','Route unavailable.',404);
       const auth=req.headers.authorization||'';
       requireThat(req.headers.origin==='http://'+host && /^Bearer [a-f0-9]{64}$/.test(auth) &&
@@ -49,7 +49,7 @@ function start(folder){
 module.exports={start};
 if(require.main===module){
   process.umask(0o077);
-  start(path.join(os.homedir(),'.gaugeback')).then(({url})=>{
+  start(process.env.GB_HOME||path.join(os.homedir(),'.gaugeback')).then(({url})=>{
     console.log('Open this private link on this workstation. Do not share the link.');
     console.log(url);
     console.log('Use Ctrl+C to end this session. Saved cases stay on this computer.');

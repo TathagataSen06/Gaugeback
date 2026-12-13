@@ -131,6 +131,13 @@ test('local controls save, replay, revise, export, reopen and delete over HTTP',
   await click(ctx.$('#reviseCase'));
   await open();await click(button(0,'Export results'));
   assert.equal(exports[0].split('\n').length,381);
+  await click(button(0,'Export counts'));
+  const totals=JSON.parse(exports[1]);
+  assert.deepEqual(Object.keys(totals).sort(),['counts','format']);
+  assert.deepEqual(Object.keys(totals.counts).sort(),['flag','gap','out','stable']);
+  assert.equal(totals.counts.flag,28);assert.equal(totals.format,'GB-counts-1');
+  await click(ctx.$('#localBackup'));await click(ctx.$('#localAudit'));
+  assert.equal(JSON.parse(exports[2]).events.length,2);
   await click(button(1,'Open'));assert.equal(ctx.events.length,0);
   await open();assert(!ctx.$('#reviseCase'));await click(button(0,'Open'));
   assert.equal(ctx.events[0].note,'Example link');
@@ -138,4 +145,47 @@ test('local controls save, replay, revise, export, reopen and delete over HTTP',
   assert.equal(ctx.$('#revisions').textContent,'No saved cases yet.');
   assert.equal(requests.filter(route=>route==='/vault/save').length,2);
  }finally{await new Promise(resolve=>server.close(resolve))}
+});
+
+test('automatic backups rotate, restore to a new folder and refuse file changes',t=>{
+ const root=directory(t),dir=path.join(root,'original');
+ const safety=require('../local/safety.cjs');
+ const db=vault(dir),file=path.join(dir,'workstation.key');
+ let item;
+ try{
+   for(let n=0;n<9;n++){
+     item=db.run('save',{...sample,...item});
+     assert.equal(item.backup.ok,true);
+   }
+   const log=db.run('audit',{});assert.equal(log.events.length,9);
+   assert(!JSON.stringify(log).includes('A private example'));
+   const backupRoot=path.join(dir,'backups');
+   const folder=path.join(backupRoot,fs.readdirSync(backupRoot)[0]);
+   const files=fs.readdirSync(folder);
+   assert.equal(files.length,7);
+   const latest=files.map(f=>path.join(folder,f)).find(f=>safety.validate(f,fs.readFileSync(file))===log.head);
+   assert(latest);assert(!fs.readFileSync(latest).includes('A private example'));
+   const copy=path.join(root,'copy');
+   assert.equal(safety.recover(latest,file,copy),log.head);
+   assert.throws(()=>safety.recover(latest,file,copy),{code:'EEXIST'});
+   const resumed=vault(copy);
+   try{assert.deepEqual(resumed.run('load',item).doc,doc);assert.equal(resumed.run('audit',{}).head,log.head)}finally{resumed.close()}
+   const wrong=path.join(root,'different.key');fs.writeFileSync(wrong,Buffer.alloc(32,8));
+   assert.throws(()=>safety.recover(latest,wrong,path.join(root,'bad')),/Invalid backup/);
+   fs.appendFileSync(latest,'tampered');
+   assert.throws(()=>safety.recover(latest,file,path.join(root,'bad')),/Invalid backup/);
+   assert.equal(db.run('delete',item).backup.ok,true);
+   assert.equal(db.run('audit',{}).events.at(-1).action,'delete');
+   const raw=new (require('node:sqlite').DatabaseSync)(path.join(dir,'cases.sqlite'));
+   try{assert.throws(()=>raw.exec('DELETE FROM activity'),/Append only/)}finally{raw.close()}
+ }finally{db.close()}
+});
+test('backup failure is reported separately from a successful save',t=>{
+ const dir=directory(t),db=vault(dir);
+ try{
+  fs.writeFileSync(path.join(dir,'backups'),'unavailable');
+  const item=db.run('save',sample);
+  assert.equal(item.backup.ok,false);assert.deepEqual(db.run('load',item).doc,doc);
+  fs.unlinkSync(path.join(dir,'backups'));assert.equal(db.run('backup',{}).ok,true);
+ }finally{db.close()}
 });

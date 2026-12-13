@@ -76,7 +76,7 @@ function endpoint(methods,run){
         requireThat(req.headers.origin==='https://gaugeback.vercel.app' &&
           req.headers['x-gaugeback']==='1','Open the form on Gaugeback.',403);
       }
-      const output=await run(req);
+      const output=await run(req,res);
       send(200,output);
     }catch(err){
       if(err instanceof Problem)return send(err.status,{error:err.message});

@@ -60,9 +60,28 @@
           "value": "private, no-store"
         }
       ]
+    },
+    {
+      "source": "/teams.html",
+      "headers": [
+        {
+          "key": "Cache-Control",
+          "value": "private, no-store"
+        },
+        {
+          "key": "Content-Security-Policy",
+          "value": "default-src 'none'; style-src 'self'; script-src 'self'; font-src 'self'; img-src 'self'; connect-src 'self'; frame-ancestors 'none'; base-uri 'none'; form-action 'none'"
+        }
+      ]
     }
   ],
   "regions": [
     "bom1"
+  ],
+  "crons": [
+    {
+      "path": "/api/team-backup",
+      "schedule": "15 20 * * *"
+    }
   ]
 }

@@ -6,6 +6,10 @@ Gaugeback helps a quality engineer answer both questions. It runs a selected err
 
 See the [backend and workstation guide](BACKEND.md) for the private inbox, API, storage limits and recovery instructions. With Node.js 24 installed, run `npm run workstation` from the extracted repository to keep encrypted case revisions on this computer.
 
+## Company collaboration
+
+Read the [team setup and recovery guide](TEAMS.md) for factory permissions, sharing approved counts, automated backups and signed audit exports. Members can [sign in here](https://gaugeback.vercel.app/teams.html).
+
 ## Try it without installing anything
 
 1. In GitHub, choose **Code → Download ZIP** and extract the folder.
