@@ -1,6 +1,12 @@
 # Local imports, review exports and case notes
 /private/
-/local/
+/local/*
+!/local/cases.cjs
+!/local/start.cjs
+!/local/vault-ui.js
+*.sqlite*
+*.db
+*.db-*
 /cases/
 /imports/
 /exports/
@@ -8,6 +14,7 @@
 !dist/datasets/*.csv
 *.json
 !src/nist.json
+!vercel.json
 !package.json
 !package-lock.json
 *.xlsx

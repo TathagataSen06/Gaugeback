@@ -2,7 +2,9 @@
 
 A micrometer comes back from calibration reading 25 µm high. Which earlier measurements need a second look? Which records still need someone to find the original inspection sheet?
 
-Gaugeback helps a quality engineer answer both questions. It runs a selected error scenario over an inspection log, keeps missing gauge IDs in a separate queue and compares the result against an archived review by reading ID. The calculations run on your device.
+Gaugeback helps a quality engineer answer both questions. It runs a selected error scenario over an inspection log, keeps missing gauge IDs in a separate queue and compares the result against an archived review by reading ID. Your inspection files are processed on your device. The [hosted demo](https://gaugeback.vercel.app) also offers an optional server check for built-in examples.
+
+See the [backend and workstation guide](BACKEND.md) for the private inbox, API, storage limits and recovery instructions. With Node.js 24 installed, run `npm run workstation` from the extracted repository to keep encrypted case revisions on this computer.
 
 ## Try it without installing anything
 
@@ -37,11 +39,13 @@ See [sources, formulas and limitations](STUDIES.md). These public examples check
 
 ## Build and test
 
-The source requires Node.js 18 or newer and the `zip` command. No npm packages, database or API keys are required. Run these commands in the repository root, with a shell such as Bash.
+Use Node.js 24.x and the `zip` command for the full build. Run the following in the repository root. The tests use temporary data and require no production secrets.
 
 ```sh
+npm ci --ignore-scripts
 node build.js
-node --test tests/*.test.js
+npm run build
+npm test
 ```
 
 To serve the built site locally with Python 3, run `python3 -m http.server 8000 --bind 127.0.0.1 --directory dist` and open [localhost](http://127.0.0.1:8000/).
@@ -95,6 +99,6 @@ Checks cover every data record and show the first four record positions per issu
 
 ## Public demo
 
-Vercel runs `node prepare-demo.cjs` at the repository root and serves only `public-demo/`. Rebuild and commit the updated `dist/` files after changes to the app. The public build reads a fixed list of files from that snapshot. It excludes the source archive, command-line script, tests and project files. Anyone with the URL can inspect the HTML, JavaScript and bundled examples sent to their browser.
+Vercel serves static assets from `public-demo/` and runs the Node.js functions under `api/`. The `node prepare-demo.cjs` build adds the feedback form, inbox page and server checks. Rebuild and commit the updated `dist/` files after changes to the app. The public build reads a fixed list of files from that snapshot. It excludes the source archive, command-line script, tests and project files. Anyone with the URL can inspect the HTML, JavaScript and bundled examples sent to their browser.
 
 Use `/shop` for the steel pin simulation and `/lab` for the optical calibration example. Use the supplied examples for feedback. Keep confidential shop records in an approved offline environment.

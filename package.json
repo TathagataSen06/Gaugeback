@@ -3,6 +3,7 @@
   "private": true,
   "scripts": {
     "build": "node prepare-demo.cjs",
+    "workstation": "node local/start.cjs",
     "test": "node --test tests/*.test.js"
   },
   "engines": { "node": "24.x" },

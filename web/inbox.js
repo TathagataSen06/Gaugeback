@@ -8,7 +8,7 @@ function element(parent,kind,label){
 }
 function display(list){
   rows.replaceChildren();
-  note.textContent=list.length?list.length+' requests · '+list.filter(r=>r.status==='new').length+' new':'No requests yet.';
+  note.textContent=list.length?list.length+(list.length===1?' request · ':' requests · ')+list.filter(r=>r.status==='new').length+' new':'No requests yet.';
   for(const item of list){
     const row=element(rows,'article','');row.className='card';
     element(row,'small',words[item.role]+' · '+new Date(item.created).toLocaleString('en-IN',{timeZone:'Asia/Kolkata'})+' IST');
