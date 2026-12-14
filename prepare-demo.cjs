@@ -38,7 +38,7 @@ const assets = files.map(name => {
 const film=['src/engine.js','src/compare.js','src/closures.js','web/showcase.js','web/player.js'].map(n=>fs.readFileSync(path.join(__dirname,n),'utf8')).join(';\n');
 assets.push(['film.js',film]);
 for(const name of ['pdf.min.mjs','pdf.worker.min.mjs']){
-  assets.push([name,fs.readFileSync(path.join(__dirname,'node_modules/pdfjs-dist/build',name))]);
+  assets.push([name,fs.readFileSync(path.join(__dirname,'node_modules/pdfjs-dist/legacy/build',name))]);
 }
 assets.push(['pdf-license.txt',fs.readFileSync(path.join(__dirname,'node_modules/pdfjs-dist/LICENSE'))]);
 for(const name of ['demo.html','demo.css','teams.html','teams.js','teams.css','feedback.html','feedback.js','inbox.html','inbox.js','research.css','check.css','check.js']){

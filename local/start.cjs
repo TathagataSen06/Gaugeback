@@ -27,7 +27,7 @@ function start(folder){
       }
       if(installed&&req.method==='GET'&&['/pdf.min.mjs','/pdf.worker.min.mjs'].includes(req.url)){
         res.setHeader('Content-Type','text/javascript; charset=utf-8');
-        res.end(fs.readFileSync(path.join(__dirname,'../node_modules/pdfjs-dist/build',req.url.slice(1))));return;
+        res.end(fs.readFileSync(path.join(__dirname,'../node_modules/pdfjs-dist/legacy/build',req.url.slice(1))));return;
       }
       const action=/^\/vault\/(list|load|save|delete|compare|export|replay|audit|backup)$/.exec(req.url)?.[1];
       requireThat(action&&req.method==='POST','Route unavailable.',404);
