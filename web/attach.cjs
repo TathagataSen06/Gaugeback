@@ -10,6 +10,7 @@ module.exports=function attach(name,s){
     s=s.replace('</head>','<link rel="stylesheet" href="/check.css"><script defer src="/check.js"></script></head>');
   }
   if(name==='index.html'){
+    s=s.replace('<button class="pill" data-tour><i data-icon="play"></i>Try the demo</button>', '<a class="pill" href="/demo.html"><i data-icon="play"></i>Watch the 90s demo</a>');
     s=s.replace('<a href="#faq">FAQ</a>','<a href="/feedback.html">Give feedback</a>')
       .replace('<a href="./workspace.html?open=method">Review guide</a>','<a href="#faq">FAQ</a><a href="/feedback.html">Request a conversation</a>');
     s=s.replace('Public NIST datasets</a>', 'Public NIST datasets</a><a href="/teams.html"><i data-icon="list"></i>Company workspace</a>');

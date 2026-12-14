@@ -1,9 +1,9 @@
-function reviewColumns(text,exercise=false){
+function reviewColumns(text,exercise=false,kind='Local CSV'){
  const table=GB.table(text),guess=readiness.propose(table);
  let result=null;
  const options=i=>table.headers.map((name,j)=>`<option value="${j}" ${guess[i]===j?'selected':''}>${j+1}. ${esc(name.slice(0,65)||'(no heading)')}</option>`).join('');
  popup(exercise?'Practice import':'Match inspection columns',`
- <div class="validation-hero"><div><strong>${num(table.rows.length)}</strong> records</div><div><strong>${table.headers.length}</strong> columns</div><span>${exercise?'Synthetic example':'Local CSV'}</span></div>
+ <div class="validation-hero"><div><strong>${num(table.rows.length)}</strong> records</div><div><strong>${table.headers.length}</strong> columns</div><span>${exercise?'Synthetic example':esc(kind)}</span></div>
  <p>${exercise?'Try a six-reading example with two missing gauge IDs and two extra columns. ':''}Check each proposed match. Use individual accepted measurements and absolute limits in millimetres for one characteristic.</p>
  <div id="columns">${readiness.names.map((name,i)=>`<label>${name}<select data-column="${i}"><option value="-1">Choose column</option>${[3,4].includes(i)?'<option value="-2">Absent</option>':''}${options(i)}</select></label>`).join('')}</div>
  <div class="format"><label for="dateStyle">Date format</label><select id="dateStyle"><option value="iso">YYYY-MM-DD</option><option value="dmy" ${exercise?'selected':''}>DD/MM/YYYY</option><option value="mdy">MM/DD/YYYY</option></select></div>

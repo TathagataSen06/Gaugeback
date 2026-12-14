@@ -1,10 +1,20 @@
 // Only the active modal holds the comparison. Never put reference files in case exports.
+function pilotRecord(d,counts){
+ if(d.supervised&&!d.approved)throw Error('Verify explicit authorisation before recording a supervised pilot.');
+ if((d.checked||d.outcome!=='pending')&&!d.supervised)throw Error('Record the supervised run before its review.');
+ if(d.outcome==='done'&&(!d.checked||counts.unresolved||!counts.compared))throw Error('Check all differences and resolve coverage questions before marking the review complete.');
+ return ['','','Operator checklist · independent evidence required',
+ 'Quality owner authorisation   '+(d.approved?'Recorded':'Unconfirmed'),
+ 'Supervised historical run   '+(d.supervised?'Recorded':'Unconfirmed'),
+ 'Discrepancies checked   '+(d.checked?'Recorded':'Unconfirmed'),
+ 'Quality owner review   '+({pending:'Pending',open:'Reviewed with open questions',done:'Review complete'}[d.outcome]||'Pending')].join('\n');
+}
 function compareDialog(){
  popup('Compare a closed case',`<p>Check whether your archived review and this replay identify the same readings. Keep both files on the shop’s computer.</p>
  <button class="choice practice" data-action="practice"><span><b>Try a four-reading example</b><small>Two reviews both flag two readings. Can you spot the difference?</small></span>${icon('next',18)}</button>
  <div class="pilot-head"><b>${esc(c.gauge)}</b><span>${c.from} to ${c.to}</span></div>
  <p>${esc(sourceText())} · ${r.counts.flag} flagged · ${r.counts.gap} unlinked<br>Error range ${signed(r.a)} to ${signed(r.b)} µm</p>
- ${demo()||rings()||source==='Practice · CSV'?'<p class="practice-note">This workspace contains a sample. For a supervised replay, first open an approved inspection file and set the gauge, dates and error bounds.</p><button class="btn" data-action="import">Import inspection CSV</button>':''}
+ ${isClosures()||demo()||rings()||source==='Practice · CSV'?'<p class="practice-note">This workspace contains a sample. For a supervised replay, first open an approved inspection file and set the gauge, dates and error bounds.</p><button class="btn" data-action="import">Import inspection CSV</button>':''}
  <h3>Use an independent reference</h3>
  <p>Prepare one row for <strong>every</strong> reading in the original review of this gauge and time window, including unchanged results. Match IDs exactly. Keep the original separate until the replay is complete.</p>
  <code>id,review<br>R01,flag<br>R02,unchanged<br>R03,unknown</code>
@@ -23,7 +33,7 @@ function compareDialog(){
    if(!file||file.size>8000000)throw Error('Select a reference CSV up to 8 MB.');
    const raw=await file.text();
    if(!form.isConnected||!modal.open)return;
-   compareResults(comparison.run(r,comparison.read(raw)),demo()||rings()||source==='Practice · CSV',false);
+   compareResults(comparison.run(r,comparison.read(raw)),isClosures()||demo()||rings()||source==='Practice · CSV',false);
   }catch(e){if(form.isConnected&&modal.open)error(e)}
  };
 }
@@ -44,6 +54,14 @@ function compareResults(res,sample,practice){
  ${sorted.length>40?'<p>Showing the first 40 of '+num(sorted.length)+' rows, with differences and open questions first. The local CSV includes them all.</p>':''}
  <button class="link more" id="downloadComparison">Save details with IDs · CSV</button>
  <form id="timeForm">
+ ${sample?'<p class="practice-note">Synthetic exercise only. This comparison cannot count as an industrial pilot.</p>':`<fieldset class="stage-log">
+ <legend>Supervised replay record</legend>
+ <p>Record only events that actually happened. This checklist cannot grant permission or verify a pilot.</p>
+ <label class="tick"><input type="checkbox" name="approved">The shop quality owner explicitly authorised this closed case.</label>
+ <label class="tick"><input type="checkbox" name="supervised">The quality owner supervised the run on the shop’s historical records.</label>
+ <label class="tick"><input type="checkbox" name="checked">The reviewer checked the differences and any unresolved readings.</label>
+ <label>Owner review<select name="outcome"><option value="pending">Pending</option><option value="open">Reviewed with open questions</option><option value="done">Review complete</option></select></label>
+ </fieldset>`}
  <h3>Time spent in minutes</h3>
  <p>Optional. Include file preparation, evidence retrieval and all checks. Use comparable work and enter whole minutes.</p>
  <div class="pilot-time">${[['original','Original total'],['preparation','Preparation'],['review','Replay + checks']].map(([key,label])=>`<label>${label}<input type="number" inputmode="numeric" name="${key}" min="${key==='preparation'?0:1}" max="999999" step="1" placeholder="—"></label>`).join('')}</div>
@@ -61,7 +79,7 @@ function compareResults(res,sample,practice){
  };
  f.onsubmit=e=>{
   e.preventDefault();e.stopPropagation();
-  try{save('Gaugeback-comparison-summary.txt',comparison.aggregate(res,inputs(),sample))}
+  try{save('Gaugeback-comparison-summary.txt',comparison.aggregate(res,inputs(),sample)+(sample?'':pilotRecord(inputs(),res.summary)))}
   catch(e){error(e)}
  };
 }

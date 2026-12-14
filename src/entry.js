@@ -11,6 +11,7 @@
  }
  render();
  const open=params.get('open');
+ if(open==='closures')runAction('closures',{dataset:{}});
  if(['optics','pins','probes','tryimport','import','offline','method','export','queue','fleet','records','compare','practice','control'].includes(open))runAction(open,{dataset:{}});
  if(['flag','gap','stable','visible'].includes(open))runAction('filter',{dataset:{key:open}});
  $('.btn-home').addEventListener('click',e=>{

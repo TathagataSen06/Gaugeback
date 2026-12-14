@@ -3,6 +3,7 @@ const fs = require('node:fs');
 const path = require('node:path');
 const assert = require('node:assert/strict');
 const folder = path.join(__dirname, 'public-demo');
+const {hosted,offline}=require('./workspace.cjs');
 const files = [
   'index.html', 'workspace.html', 'Gaugeback-offline.html', 'Gaugeback-NIST.zip',
   'Inter-OFL.txt', '400Regular.woff', '700Bold.woff', 'home.css', 'motion.css',
@@ -30,11 +31,17 @@ function publicPage(name, html) {
 const assets = files.map(name => {
   const input = path.join(__dirname, 'dist', name);
   assert(fs.lstatSync(input).isFile(), 'Expected a regular file');
-  const contents = name.endsWith('.html') ? publicPage(name, fs.readFileSync(input, 'utf8')) : fs.readFileSync(input);
+  const contents = name.endsWith('.html') ? publicPage(name, name==='workspace.html'?hosted:name==='Gaugeback-offline.html'?offline:fs.readFileSync(input, 'utf8')) : fs.readFileSync(input);
   return [name, ['index.html','home.js','workspace.html'].includes(name)
     ? require('./web/attach.cjs')(name,contents.toString()) : contents];
 });
-for(const name of ['teams.html','teams.js','teams.css','feedback.html','feedback.js','inbox.html','inbox.js','research.css','check.css','check.js']){
+const film=['src/engine.js','src/compare.js','src/closures.js','web/showcase.js','web/player.js'].map(n=>fs.readFileSync(path.join(__dirname,n),'utf8')).join(';\n');
+assets.push(['film.js',film]);
+for(const name of ['pdf.min.mjs','pdf.worker.min.mjs']){
+  assets.push([name,fs.readFileSync(path.join(__dirname,'node_modules/pdfjs-dist/build',name))]);
+}
+assets.push(['pdf-license.txt',fs.readFileSync(path.join(__dirname,'node_modules/pdfjs-dist/LICENSE'))]);
+for(const name of ['demo.html','demo.css','teams.html','teams.js','teams.css','feedback.html','feedback.js','inbox.html','inbox.js','research.css','check.css','check.js']){
   assets.push([name,fs.readFileSync(path.join(__dirname,'web',name))]);
 }
 fs.rmSync(folder, { force: true, recursive: true });

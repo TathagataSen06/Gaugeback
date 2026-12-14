@@ -6,6 +6,16 @@ Gaugeback helps a quality engineer answer both questions. It runs a selected err
 
 See the [backend and workstation guide](BACKEND.md) for the private inbox, API, storage limits and recovery instructions. With Node.js 24 installed, run `npm run workstation` from the extracted repository to keep encrypted case revisions on this computer.
 
+## Practice with moulded caps
+
+Watch the [captioned 90-second demo](https://gaugeback.vercel.app/demo.html) or [open the case directly](https://gaugeback.vercel.app/workspace.html?open=closures). See [the field guide](FIELDWORK.md) for the worked example, interview prompts and supervised replay protocol.
+
+For the current offline build, [download the single HTML app](https://gaugeback.vercel.app/Gaugeback-offline.html). Select the dataset name and choose Moulded caps. The checked-in dist folder is a legacy snapshot. With Node 24, run `npm ci --ignore-scripts`, then `npm run build` for the current public-demo folder or `npm run workstation` for loopback-only access. Run `npm test` for verification. The deployment compiles both workspaces from source. The legacy static package can be rebuilt with `node build.js` and zip.
+
+The importer accepts a visible, values-only Excel .xlsx worksheet with headings in the first row, up to 8 MB compressed and 24 MB of supported XML. Store all identifiers as text. Use plain mm values and ISO or Excel calendar dates. Remove formulas, hidden rows, merges and external links. Compare the preview with your source. The independent archive still uses CSV.
+
+The certificate helper can read short text PDFs on the hosted example or the installed local workstation. The disconnected HTML supports pasting printed text. Use one line each for `Gauge ID: MC-07` and `As-found error: +0.025 mm`. The helper requires an exact gauge match and a signed value, plus human review before applying the error. No OCR, table interpretation, authentication or automatic selection of a date window. Use synthetic examples online and keep all shop records offline.
+
 ## Company collaboration
 
 Read the [team setup and recovery guide](TEAMS.md) for factory permissions, sharing approved counts, automated backups and signed audit exports. Members can [sign in here](https://gaugeback.vercel.app/teams.html).

@@ -46,7 +46,21 @@ function load(data,name,settings,history=[],order){
  pane='map';filter='visible';query='';page=pageR=0;view='replay';modal.close();render();
 }
 const demo=()=>src===sampleData.demo,rings=()=>src===sampleData.rings;
-const sourceText=()=>demo()?'Demo · Shafts':rings()?'Benchmark · Rings':source;
+// Identify the exact exercise even after an XLSX import or a JSON restore.
+function isClosures(){
+ return rows.length===closures.rows.length&&rows.every((row,i)=>
+  ['id','lot','date','sheet','gauge','v','l','h'].every(k=>row[k]===closures.rows[i][k]));
+}
+function practiceStrip(){
+ if(!isClosures())return '';
+ const assigned=links.get('QC-18');
+ return '<section class="clip-case"><div><b>Practice · Moulded caps</b>'+
+  '<span>Simulated register · QC-18 used MC-07 for six readings.</span>'+
+  (assigned?'<small>Current link · '+esc(assigned)+'</small>':'')+'</div>'+
+  (assigned?'<button class="btn primary" data-action="closureCompare">Compare with practice archive</button>':
+   '<button class="btn primary" data-action="closureLink">Confirm QC-18 → MC-07</button>')+'</section>';
+}
+const sourceText=()=>isClosures()?'Practice · Moulded caps':demo()?'Demo · Shafts':rings()?'Benchmark · Rings':source;
 function header(){
  $$('.views button').forEach(el=>el.setAttribute('aria-current',el.dataset.action===view?'page':'false'));
  $('#head').innerHTML=`<div class="heading"><h1>${{replay:'Calibration replay',fleet:'Gauge fleet',records:'Inspection records'}[view]}</h1><button class="dataset" data-action="source">${icon('stack',16)}<span>${esc(sourceText())}</span>${icon('down',15)}</button></div>
@@ -59,14 +73,14 @@ function render(){
  tip.hidden=true;r=GB.replay(rows,c,links);fleet=GB.fleet(rows,c,links);orderTasks();header();
  if(view==='records')return records();
  if(view==='fleet')return fleetPage();
- $('#page').innerHTML=`<div class="stats" id="stats"></div><div class="workspace">
+ $('#page').innerHTML=`${practiceStrip()}<div class="stats" id="stats"></div><div class="workspace">
  <section class="card trend"><div class="line"><h2>Lot breakdown</h2><select id="series" aria-label="Readings by lot">${['flag','gap','stable','visible'].map(k=>'<option value="'+k+'" '+(trendKey===k?'selected':'')+'>'+labels[k]+'</option>').join('')}</select></div>
  <div id="trend"></div><small id="trendNote"></small></section>
  <section class="card controls">
  <div class="line"><h2>Error scenario</h2><button class="link" data-action="reset">${icon('reset',15)}Reset</button></div>
  ${slider('err','Gauge error',-50000,50000)}${slider('margin','Extra margin',0,10000)}
  <div class="switchline"><label class="switch"><input type="checkbox" id="drift" ${c.drift?'checked':''}><span></span>Include drift from zero</label><button data-action="method" aria-label="About error bounds">${icon('info',17)}</button></div>
- <div id="bounds"></div></section></div><section id="impact" class="card"></section><section id="tasks" tabindex="-1" class="card"></section>`;
+ <div id="bounds"></div><button class="link cert-link" data-action="certificate">Check a certificate</button></section></div><section id="impact" class="card"></section><section id="tasks" tabindex="-1" class="card"></section>`;
  $('#series').onchange=e=>{trendKey=e.target.value;lotChart()};
  refresh();
  const t=$('.trend');t.classList.add('animate');
@@ -204,7 +218,7 @@ function log(){
  ${[...links].map(([sheet,gauge],i)=>`<div class="line entry"><b>${esc(sheet)} · ${esc(gauge)}</b><button class="link" data-action="unlink" data-i="${i}">Undo link</button></div>`).join('')}
  ${events.length?[...events].reverse().map(e=>`<article><b>${esc(e.sheet)} · ${esc(e.gauge||'Unlinked')}</b><p>${esc(e.note)}</p><small>${esc(e.time)}</small></article>`).join(''):'<p>No gauge links have been changed yet.</p>'}`);
 }
-const sourceDetails=()=>rings()?'Published Montgomery piston-ring measurements, subgroups 1–25. Dates, gauge ID and error are simulated. Limits are 74 ± 0.05 mm.':demo()?'Synthetic shaft inspections and simulated gauge failure.':source==='Practice · CSV'?'Synthetic inspection records for import practice.':'Imported records. The operator must verify the scope and error assumptions.';
+const sourceDetails=()=>isClosures()?'Synthetic cap diameters, gauge error, register entry and archived review.':rings()?'Published Montgomery piston-ring measurements, subgroups 1–25. Dates, gauge ID and error are simulated. Limits are 74 ± 0.05 mm.':demo()?'Synthetic shaft inspections and simulated gauge failure.':source==='Practice · CSV'?'Synthetic inspection records for import practice.':'Imported records. The operator must verify the scope and error assumptions.';
 const refs=`<p><a target="_blank" rel="noreferrer" href="https://luca-scr.github.io/qcc/reference/pistonrings.html">qcc dataset</a> · <a target="_blank" rel="noreferrer" href="https://gist.github.com/praveenn77/fbdf87ec2d716e5fa949ee4bbcfa5a63">Diameter values</a> · <a target="_blank" rel="noreferrer" href="https://support.minitab.com/en-us/datasets/capability-data-sets/piston-ring-diameters/">Minitab limits</a></p>`;
 function guide(){
  popup('How replay works',`<p>Choose a gauge, the dates under review and a plausible error range. Each square is one previously accepted reading. Select it to check the arithmetic.</p>
@@ -219,12 +233,12 @@ function guide(){
  <h3>Current source</h3><p>${sourceDetails()}</p>${rings()?refs:''}<p>Processing stays in memory. Save a case file before closing or replacing the data.</p><button class="btn" data-action="offline">Offline tools</button>`,true)
 }
 function importDialog(){
- popup('Import inspection data',`<p>Check a CSV before replacing your case, or restore a saved JSON case with its evidence notes. Files are read on this device.</p>
- <button class="drop" id="drop" data-action="pick">${icon('upload',26)}<b>Choose a file or drop it here</b><small>Up to 50,000 rows · 8 MB CSV or 24 MB case</small></button>
+ popup('Import inspection data',`<p>Check a CSV or a plain Excel worksheet (.xlsx) before replacing your case, or restore a saved JSON case with its evidence notes. Files are read on this device.</p>
+ <button class="drop" id="drop" data-action="pick">${icon('upload',26)}<b>Choose a file or drop it here</b><small>Up to 50,000 rows · 8 MB CSV or XLSX · 24 MB case</small></button>
  <div class="pilot-end quick-import"><button class="btn" data-action="tryimport">Try a practice CSV</button><button class="link" data-action="template">Download CSV template</button></div>
  <p>Use millimetres, a unique reading ID and inclusive limits. Dates default to YYYY-MM-DD. Select day-first or month-first for dates with slashes. Keep the gauge cell empty when unknown and supply a sheet ID. Each sheet must use one gauge for its missing entries.</p>
- <p>Template headings</p><small>You can match other column names after choosing a CSV.</small><code>${GB.columns.join(', ')}</code>
- <p>New CSVs start with +25 µm and a 2 µm margin. Set your own bounds before reviewing. Opening a checked CSV or restoring JSON replaces the current case.</p>${dirty?'<button class="btn" data-action="save">Save current case first</button>':''}`);
+ <p>Template headings</p><small>You can match other column names after choosing your file.</small><code>${GB.columns.join(', ')}</code>
+ <p>New inspections start with +25 µm and a 2 µm margin. Set your own bounds before reviewing. Opening a checked file or restoring JSON replaces the current case.</p>${dirty?'<button class="btn" data-action="save">Save current case first</button>':''}`);
  const drop=$('#drop');drop.ondragover=e=>{e.preventDefault();drop.classList.add('over')};drop.ondragleave=()=>drop.classList.remove('over');drop.ondrop=e=>{e.preventDefault();drop.classList.remove('over');readFile(e.dataTransfer.files[0])};
 }
 async function readFile(file){
@@ -232,6 +246,7 @@ async function readFile(file){
  const originalDrop=$('#drop');
  try{
   if(file.size>24000000)throw Error('File exceeds 24 MB.');
+  if(/\.xlsx$/i.test(file.name)){await openWorkbook(file,originalDrop);return}
   const data=await file.text();
   if(!modal.open||!originalDrop?.isConnected)return;
   if(/\.json$/i.test(file.name)){
@@ -277,6 +292,10 @@ function runAction(action,el){
  case 'team':team();break;
  case 'evidence':jumpToEvidence();break;
  case 'compare':compareDialog();break;
+ case 'certificate':certificateDialog();break;
+ case 'closures':load(closures.csv,'Practice · Moulded caps',closures.settings);break;
+ case 'closureLink':if(isClosures()&&!links.has('QC-18'))changeLink('QC-18','MC-07',closures.evidence.note);break;
+ case 'closureCompare':if(isClosures())compareResults(comparison.run(r,comparison.read(closures.archive)),true,false);break;
  case 'control':controlDialog();break;
  case 'reference':save('Gaugeback-reference-template.csv','id,review\r\nR01,flag\r\nR02,unchanged\r\nR03,unknown\r\n','text/csv');break;
  case 'practice':compareResults(comparison.example(),true,true);break;
@@ -296,7 +315,7 @@ function runAction(action,el){
  case 'queue':popup('All missing sheets',r.tasks.map((t,i)=>choice('resolve',esc(t.id),t.hits+' possible flags · '+t.rows.length+' unlinked',i)).join(''));break;
  case 'unlink':changeLink([...links.keys()][i],'','Manual reversal');break;
  case 'method':guide();break;
- case 'source':popup('Inspection data',`<p>${sourceDetails()} Loading a replacement case clears this session.</p>${dirty?'<button class="btn" data-action="save">Save current case</button>':''}${choice('optics','Public NIST datasets','Separate view · Photomasks, steel pins and wafer probes. Keeps your case open.')}${choice('demo','Shaft diameters','Synthetic · Three gauges, 380 readings and four missing sheets')}${choice('rings','Piston ring benchmark','125 published diameters · Simulated failure')}${choice('import','Open a local file','CSV data or a saved JSON case')}${choice('sourcecsv','Download current input','Eight inspection columns only')}`);break;
+ case 'source':popup('Inspection data',`<p>${sourceDetails()} Loading a replacement case clears this session.</p>${dirty?'<button class="btn" data-action="save">Save current case</button>':''}${choice('optics','Public NIST datasets','Separate view · Photomasks, steel pins and wafer probes. Keeps your case open.')}${choice('closures','Moulded caps','Synthetic practice · 120 readings and a saved review')}${choice('demo','Shaft diameters','Synthetic · Three gauges, 380 readings and four missing sheets')}${choice('rings','Piston ring benchmark','125 published diameters · Simulated failure')}${choice('import','Open a local file','CSV data or a saved JSON case')}${choice('sourcecsv','Download current input','Eight inspection columns only')}`);break;
  case 'demo':case 'rings':load(sampleData[action],action==='demo'?'Shaft diameters':'Piston ring benchmark');break;
  case 'gauge':popup('Select a gauge',`<p>Linked readings within the selected dates</p>${fleet.map((g,i)=>choice('choose',esc(g.gauge),num(g.n)+' readings'+(g.gauge===c.gauge?' · Current':''),i)).join('')}<form id="targetForm"><label>Or enter another gauge ID<input name="gauge" required maxlength="64" placeholder="Target gauge ID"></label>${submit('Use gauge')}</form>`);break;
  case 'choose':selectGauge(fleet[i].gauge);break;

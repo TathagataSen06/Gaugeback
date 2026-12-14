@@ -6,7 +6,9 @@ const {Problem,requireThat}=require('../server/http');
 const {vault}=require('./cases.cjs');
 function start(folder){
   const store=vault(folder),ticket=randomBytes(32).toString('hex');
-  const raw=fs.readFileSync(path.join(__dirname,'../dist/Gaugeback-offline.html'),'utf8')
+  const installed=fs.existsSync(path.join(__dirname,'../node_modules/fflate/umd/index.js'));
+  const raw=(installed?require('../workspace.cjs').offline:fs.readFileSync(path.join(__dirname,'../dist/Gaugeback-offline.html'),'utf8'))
+    .replace("script-src 'unsafe-inline'", "script-src 'self' 'unsafe-inline'; worker-src 'self'")
     .replace("connect-src 'none'","connect-src 'self'");
   const end=raw.lastIndexOf('</body>');
   if(end<0 || !raw.includes("connect-src 'self'"))throw Error('Rebuild the offline workspace first.');
@@ -22,6 +24,10 @@ function start(folder){
       requireThat(req.headers.host===host,'Invalid host.',403);
       if(req.method==='GET'&&req.url==='/'){
         res.setHeader('Content-Type','text/html; charset=utf-8');res.end(html);return;
+      }
+      if(installed&&req.method==='GET'&&['/pdf.min.mjs','/pdf.worker.min.mjs'].includes(req.url)){
+        res.setHeader('Content-Type','text/javascript; charset=utf-8');
+        res.end(fs.readFileSync(path.join(__dirname,'../node_modules/pdfjs-dist/build',req.url.slice(1))));return;
       }
       const action=/^\/vault\/(list|load|save|delete|compare|export|replay|audit|backup)$/.exec(req.url)?.[1];
       requireThat(action&&req.method==='POST','Route unavailable.',404);
