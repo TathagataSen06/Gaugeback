@@ -13,10 +13,15 @@
 <body>
 <header><div class="wrap bar">
 <button class="brand" data-action="replay" aria-label="Gaugeback home"><img width="34" height="34" src="asset:mark.svg" alt="">Gaugeback</button>
-<div class="shortcuts"><button data-action="optics">NIST studies</button><button data-action="method">Review guide</button><button data-action="compare">Compare IDs</button><button data-action="offline">Offline tools</button></div>
-<button class="btn primary" data-action="import"><i data-icon="upload"></i>Import file</button>
+<div class="shortcuts"><button data-action="optics">NIST studies</button><button data-action="method">Review guide</button><button data-action="compare" title="Compare each reading ID with a previous review">Compare IDs</button><button data-action="offline">Offline tools</button></div>
+<button class="btn primary" data-action="import" aria-describedby="formats"><i data-icon="upload"></i>Import file</button>
 <button class="menu-key icon" aria-label="More tools" data-action="menu"><i data-icon="list"></i></button></div></header>
-<main class="wrap"><div class="scope-note"><strong>Research prototype · v{{version}}</strong> {{scope}}</div><div id="head"></div>
+<main class="wrap"><div id="formats">CSV or Excel (.xlsx) · 50,000 rows for one characteristic · 1,000 with individual error ranges · JSON to resume</div><div class="scope-note"><strong>Research prototype · v{{version}}</strong> {{scope}}</div><details class="orientation"><summary>First review? See the steps and run the built-in checks</summary>
+<div><p><b>1 · Check the gauge.</b> Confirm the calibration error, dates and margin with the quality owner. Use numerical readings only. Go/no-go and pass/fail records need a separate manual review.</p>
+<p><b>2 · Gauge links.</b> Match a sheet to an instrument only with evidence. Review or undo earlier matches here. In the sample, confirm QC-18.</p>
+<p><b>3 · Compare IDs.</b> Match reading identifiers to the earlier review. The sample has six flags on each side. Look for the two IDs that differ.</p>
+<p><b>4 · Save case.</b> Download the standard case as editable JSON to resume. It includes readings, settings and gauge link history. Save archive comparisons and profile results separately.</p></div>
+<button class="btn" data-action="verify">Run 23 known-answer checks</button></details><div id="head"></div>
 <div class="ribbon"><div class="surface">
 <aside class="rail"><div class="pin">
 <div id="device"></div>
@@ -27,8 +32,8 @@
 <button data-action="evidence"><i data-icon="stack"></i>Evidence</button>
 </nav>
 <div class="secondary">
-<button title="Gauge links" aria-label="Gauge links" data-action="log"><i data-icon="clock"></i>Gauge links</button>
-<button title="Save case" aria-label="Save case" data-action="save"><i data-icon="save"></i>Save case</button>
+<button title="Review or undo matches between sheets and gauges" aria-label="Gauge links" data-action="log"><i data-icon="clock"></i>Gauge links</button>
+<button title="Download readings, settings and links as editable JSON" aria-label="Save case" data-action="save"><i data-icon="save"></i>Save case</button>
 </div>
 <div id="people"></div>
 </div></aside>

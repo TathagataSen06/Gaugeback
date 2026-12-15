@@ -71,3 +71,20 @@ The first test is whether a shop can reconstruct an affected list that its exist
 Gaugeback helps shop quality engineers find which past measurements need a second look when a gauge fails calibration. It replays a reviewer-selected error range against accepted measurements, surfaces missing gauge IDs and compares individual readings with the previous review. The prototype runs locally. The first hypothesis is that a manufacturer with an existing gauge register still spends time joining it to inspection records.
 
 Evidence to seek before making a traction claim includes independently documented shop interviews, authorised supervised historical runs, comparable end-to-end minutes, missed or extra flags, remaining evidence gaps and repeat use. Software tests and the synthetic case demonstrate product behaviour only.
+
+## Trial materials · v0.3.0
+
+- The [test pack](https://gaugeback.vercel.app/checks.html) and [one-page plan](https://gaugeback.vercel.app/trial.html) can be assessed without access to any shop record. A volunteer can choose **Review the synthetic test pack** on the contact form. Keep technical review, publication consent, a manufacturer interview and a pilot as separate events.
+- In an approved replay, save a pre-comparison record via **Export report → Save review record**. Preserve its full SHA-256 independently at the shop. Reveal the earlier decisions only afterwards. The comparison dialog can export a second record with the disputed IDs, findings, action references and optional timing. Comparison documents contain IDs. Only the owner can authorise disclosure of anonymous totals.
+- Record aliases and revision references are assertions. An editable HTML record with a separate checksum cannot establish identity, formal sign-off or immutability. Keep the authoritative record and actions in the shop’s controlled system. The [draft clauses](EVALUATION-REVIEW.md) remain internal.
+
+## Evidence to collect before the Spring 2027 application
+
+The [YC application page](https://www.ycombinator.com/apply/) listed 15 February 2027 at 8 pm Pacific when checked on 15 December 2026. That is 16 February at 9:30 am in India. Recheck before submitting. The [FAQ](https://www.ycombinator.com/faq) explains the full-time expectation. The shop targets are internal goals. YC does not promise admission for hitting them.
+
+The working hypothesis is that evidence is split across records that a shop already maintains. [Gaugify](https://www.gaugify.io/blog/calibration-management-software-for-automotive-manufacturing) discusses drift relative to tolerances and [CalibrationOS](https://calibrationos.com/learn/as9100-7-1-5-calibration-requirements) describes instrument impact tracing. These are vendor statements. Test whether reconstructing a specific case offline saves work or exposes meaningful gaps when the existing system has already produced a list.
+
+1. Ask the person who did the last lookup which source they opened first, where the actual instrument ID appeared and which lookup they had to repeat. Never request a document or identifier.
+2. Ask what established completeness, how they handled an ambiguous sheet and what the reviewer challenged. If the current system already did everything, capture that finding.
+3. Separate original recorded minutes from estimates. Compare the same scope, including preparation. Record any unexplained omission before making an efficiency claim. One missing accepted reading may matter more than the elapsed time.
+4. Ask who funded the last comparable change and which approval step mattered. Record only actual purchasing behaviour. Do not treat listed competitor prices, hypothetical spending, vendor failure rates or certificate counts as customer evidence.

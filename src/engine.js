@@ -46,6 +46,7 @@ const GB=(()=>{
     assert(!seen.has(id),where+'duplicate ID '+id+'.');seen.add(id);
     assert(validDate(date),where+'enter the date as YYYY-MM-DD.');
     assert(gauge||sheet,where+'a missing gauge needs a sheet ID.');
+    assert(!/^(?:go|no[- ]?go|pass|fail|yes|no|ok|ng)$/i.test(reading),where+'pass/fail and go/no-go gauges are unsupported. Use a numerical reading.');
     let v=nm(reading,where+'reading_mm'),l=nm(lo,where+'lower_mm'),h=nm(hi,where+'upper_mm');
     assert(h>l,where+'upper limit must exceed lower limit.');
     assert(v>=l&&v<=h,where+'only accepted readings within both limits are supported.');

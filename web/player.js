@@ -4,9 +4,8 @@
  let active=-1,t=0,playing=false,start=0,request=0,lastPaint=-100;
  const clock=v=>Math.floor(v/60)+':'+String(Math.floor(v%60)).padStart(2,'0');
  const chapters=film.chapters.map((name,i)=>{
-  const button=document.createElement('button'),item=document.createElement('li');
-  item.textContent=clock(film.timepoints[i])+'  '+film.captions[i].join(' ');
-  find('ol').append(item);button.textContent=name;button.onclick=()=>seek(film.timepoints[i]+(playing?0:i===4?6:5));
+  const button=document.createElement('button');
+  button.textContent=name;button.onclick=()=>seek(film.timepoints[i]+(playing?0:i===4?6:5));
   find('nav').append(button);return button;
  });
  function paint(){

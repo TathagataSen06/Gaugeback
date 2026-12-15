@@ -19,13 +19,17 @@ const assets=[
 for(const f of ['400Regular.woff','700Bold.woff','motion.css','home.css','home.js','silk.svg','avatars.svg','mark.svg']){
  assets.push([f,read('src/'+f)]);
 }
+// Keep the transcript available when the visitor disables JavaScript.
+const filmText=require('./web/showcase')({getContext:()=>null},require('./src/closures'));
+const transcript=filmText.captions.map((lines,i)=>'<li><b>'+Math.floor(filmText.timepoints[i]/60)+':'+String(filmText.timepoints[i]%60).padStart(2,'0')+' · '+filmText.chapters[i]+'</b> '+lines.join(' ')+'</li>').join('');
+assets.push(['demo.html',read('web/demo.html').toString().replace('{{transcript}}',()=>transcript).replace('{{caption}}',()=>filmText.captions[0].join(' '))]);
 const film=['src/engine.js','src/compare.js','src/closures.js','web/showcase.js','web/player.js'].map(n=>fs.readFileSync(path.join(__dirname,n),'utf8')).join(';\n');
 assets.push(['film.js',film]);
 for(const name of ['pdf.min.mjs','pdf.worker.min.mjs']){
   assets.push([name,fs.readFileSync(path.join(__dirname,'node_modules/pdfjs-dist/legacy/build',name))]);
 }
 assets.push(['pdf-license.txt',fs.readFileSync(path.join(__dirname,'node_modules/pdfjs-dist/LICENSE'))]);
-for(const name of ['release.css','verify.js','demo.html','demo.css','teams.html','teams.js','teams.css','feedback.html','feedback.js','inbox.html','inbox.js','research.css','check.css','check.js']){
+for(const name of ['release.css','verify.js','share.png','demo.css','teams.html','teams.js','teams.css','feedback.html','feedback.js','inbox.html','inbox.js','research.css','check.css','check.js']){
   assets.push([name,fs.readFileSync(path.join(__dirname,'web',name))]);
 }
 assert.equal(new Set(assets.map(([n])=>n)).size,assets.length);

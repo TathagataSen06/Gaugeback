@@ -15,7 +15,8 @@
  }
  render();
  const open=params.get('open');
- if(['profiles','optics','pins','probes','tryimport','import','offline','method','export','queue','fleet','records','compare','practice','control'].includes(open))runAction(open,{dataset:{}});
+ if(!legacy&&open==='closureCompare'&&params.get('example')==='linked')runAction('closureCompare',{dataset:{}});
+ if(['verify','profiles','optics','pins','probes','tryimport','import','offline','method','export','queue','fleet','records','compare','practice','control'].includes(open))runAction(open,{dataset:{}});
  if(['flag','gap','stable','visible'].includes(open))runAction('filter',{dataset:{key:open}});
  $('.btn-home').addEventListener('click',e=>{
    if(dirty&&!e.metaKey&&!e.ctrlKey&&!confirm('Leave this review? Save the case under Export report first if you need to keep your changes.'))e.preventDefault()

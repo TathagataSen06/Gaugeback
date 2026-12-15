@@ -7,7 +7,7 @@ function parseRequest(input){
   const id=checkTicket(input.ticket,'form',secret(),1800000);
   requireThat(input.website==='' && input.permission===true,'Please consent to a reply.');
   const {role,purpose,topic}=input;
-  requireThat(['shop','lab','other'].includes(role) && ['interview','pilot','feedback','support','privacy'].includes(purpose)
+  requireThat(['shop','lab','other'].includes(role) && ['interview','pilot','feedback','support','privacy','review'].includes(purpose)
     && ['trace','calibration','comparison','other'].includes(topic),'Select a role, purpose and topic.');
   requireThat(typeof input.email==='string' && input.email.length<=254,'Check your email.');
   const email=input.email.trim().toLowerCase();

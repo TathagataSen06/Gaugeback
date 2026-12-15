@@ -11,6 +11,11 @@
 <meta property="og:title" content="Gaugeback | A gauge failed. What’s affected?">
 <meta property="og:description" content="Try 120 simulated cap measurements, follow one missing gauge ID and compare the flagged readings.">
 <meta property="og:type" content="website"><meta property="og:url" content="https://gaugeback.vercel.app/">
+<meta property="og:image" content="https://gaugeback.vercel.app/share.png">
+<meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Synthetic cap review with two different reading IDs despite equal flag counts">
+<meta name="twitter:card" content="summary_large_image">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"SoftwareApplication","name":"Gaugeback","url":"https://gaugeback.vercel.app/","image":"https://gaugeback.vercel.app/share.png","softwareVersion":"{{version}}","applicationCategory":"BusinessApplication","operatingSystem":"Web browser","description":"Research prototype for comparing historical dimensional inspection records under a possible gauge error.","author":{"@type":"Person","name":"Tathagata Sen","url":"https://github.com/TathagataSen06"},"isAccessibleForFree":true,"offers":{"@type":"Offer","name":"Free research evaluation","price":"0","priceCurrency":"INR"}}</script>
 <link rel="icon" href="./mark.svg">
 <link rel="preload" href="./700Bold.woff" as="font" type="font/woff" crossorigin>
 <link rel="stylesheet" href="./motion.css">
@@ -31,6 +36,8 @@
       <div class="dropdown" id="downloads" hidden>
         <a href="./demo.html"><i data-icon="play"></i>90-second walkthrough</a>
         <a href="./report.html"><i data-icon="file"></i>Sample report</a>
+        <a href="./checks.html"><i data-icon="check"></i>23 known-answer checks</a>
+        <a href="./trial.html"><i data-icon="list"></i>One-page trial plan</a>
         <a href="./method.html"><i data-icon="book"></i>Calculation method</a>
         <a href="./audit.html"><i data-icon="list"></i>Audit guide</a>
         <a href="./release.html"><i data-icon="download"></i>Offline app</a>
@@ -47,7 +54,7 @@
   <section class="shell hero" aria-labelledby="headline">
     <div class="lead"><p class="phase">Research prototype · v{{version}} · Not validated for production use</p><h1 id="headline"><span>A gauge failed.</span><span>What’s affected?</span></h1></div>
     <div class="intro">
-      <p>Test each past reading against a possible gauge error. See which measurements could cross a limit and where the gauge ID is missing.</p>
+      <p>Keep your calibration system. Check past readings against their limits, find missing gauge IDs and see where two reviews disagree.</p>
       <a class="pill" href="./workspace.html?open=closures">Try the sample case <span aria-hidden="true">→</span></a>
       <small>Simulated records only. No installation or sign-up.</small>
     </div>
@@ -80,7 +87,15 @@
     <noscript>Enable JavaScript to preview the sample case.</noscript>
   </section>
   <p class="shell stage-note">Synthetic cap inspections · 120 recorded, 90 in scope for MC-07 over the full window. <a href="./demo.html">Watch the 90-second walkthrough</a></p>
-  <section id="workflow" class="shell section">
+  <section class="shell mismatch" aria-labelledby="compareHeading">
+ <div><p class="phase">Inside the synthetic case</p><h2 id="compareHeading">Six flags each.<br>Two IDs disagree.</h2>
+ <p>After confirming the missing gauge IDs, five readings appear on both lists. Comparing totals alone would hide the two readings worth a second look.</p>
+ <a class="text-btn" href="./workspace.html?case=caps&amp;example=linked&amp;open=closureCompare">Inspect both differences ↗</a></div>
+ <div class="ribbon"><div class="match-card"><div class="match-label"><b>Reading ID</b><b>Earlier review</b><b>Gaugeback</b></div>
+ <div><strong>C052</strong><span>Unchanged</span><span class="warn">Flagged</span></div>
+ <div><strong>C053</strong><span class="warn">Flagged</span><span>Unchanged</span></div>
+ <a href="./report.html">Read the sample report ↗</a></div></div></section>
+ <section id="workflow" class="shell section">
     <h2>From one gauge<br>to individual readings.</h2>
     <div class="flow">
       <article>
@@ -114,7 +129,9 @@
     <h2>Questions<span aria-hidden="true">?</span></h2>
     <div>
       <details><summary>How does this fit with a calibration register?</summary><p>Start with the instrument and dates from your existing records. Gaugeback checks individual readings against their own limits, keeps missing IDs visible and compares results by reading ID. Your existing quality system still handles calibration schedules, corrective action and release decisions.</p></details>
-      <details><summary>What data can I try?</summary><p>Use synthetic CSV or Excel (.xlsx) rows with IDs, dates, lots, measured values, specification limits and a gauge or sheet ID. The standard view uses one error range. The <a href="./method.html#profiles">profile review</a> supports several characteristics, inches or millimetres and separate error ranges. <a href="./workspace.html?open=optics">NIST studies</a> are separate examples.</p><button class="text-btn" id="template">Download the cap sample CSV</button></details>
+      <details><summary>How can I check the results myself?</summary><p><a href="./checks.html">Run 23 known-answer checks</a> against the same engine used in the offline app. Download the synthetic readings and expected answers to check by hand. Independent technical review and a supervised shop result are still outstanding.</p></details>
+      <details><summary>Can two factories compare a review?</summary><p>The <a href="./teams.html">invitation-only company workspace</a> stores counts, member access and review history online. Use practice totals only. It is separate from local inspection files. It does not synchronise your case.</p></details>
+      <details><summary>What data can I try?</summary><p>Use synthetic CSV or Excel (.xlsx) rows with IDs, dates, lots, measured values, specification limits and a gauge or sheet ID. The standard view uses one error range for up to 50,000 rows. The <a href="./method.html#profiles">profile review</a> supports up to 1,000 rows with several characteristics, inches or millimetres and separate error ranges. Pass/fail-only records are unsupported. <a href="./workspace.html?open=optics">NIST studies</a> are separate examples.</p><button class="text-btn" id="template">Download the cap sample CSV</button></details>
       <details><summary>Can I use real inspection records?</summary><p>Use only practice data on this site. File calculations run in the browser. For an authorised evaluation of one closed case, the shop’s quality owner should supervise on an approved disconnected computer using the <a href="./release.html">offline app</a>. Keep records and reports there. <a href="./privacy.html">Read the privacy notice</a>.</p></details>
       <details><summary>Does a flag mean a part is defective?</summary><p>No. The calculation shows what could happen under your assumptions. It cannot establish the instrument’s actual error at an earlier date. Check the evidence and measurement uncertainty before drawing conclusions.</p></details>
       <details><summary>What can I use in an audit?</summary><p>The <a href="./audit.html">audit guide</a> links the sample report to ISO 9001, IATF 16949 and ISO/IEC 17025. The report cannot establish compliance or replace your organisation’s controlled records.</p></details>
@@ -123,10 +140,11 @@
   </section>
   <section id="about" class="shell builder ribbon"><div><p class="phase">About Gaugeback</p>
     <h2>Built by Tathagata Sen</h2><p>I’m a computer science student building Gaugeback independently. I’m interested in how a shop traces a measurement back to the exact instrument after a calibration problem.</p>
-    <p>Research prototype. Not validated for production use.</p></div>
+    <p>Research prototype. Not validated for production use.</p>
+    <p><a href="https://github.com/TathagataSen06" rel="noreferrer">GitHub and public contact details ↗</a> &nbsp; <a href="https://www.linkedin.com/in/tathagatasen05" rel="noreferrer">LinkedIn ↗</a></p></div>
     <div><a href="./feedback.html">Contact me ↗</a><a href="./feedback.html?purpose=support">Request support ↗</a><a href="./release.html">Offline v{{version}} &amp; SHA-256 ↗</a></div>
   </section>
 </main>
-<footer class="shell"><a class="brand" href="#top"><img src="./mark.svg" alt="" width="29" height="29">Gaugeback</a><a href="./method.html">Method</a><a href="./audit.html">Audit guide</a><a href="./privacy.html">Privacy</a><a href="./terms.html">Terms</a><a href="./release.html">Offline app</a></footer>
+<footer class="shell"><a class="brand" href="#top"><img src="./mark.svg" alt="" width="29" height="29">Gaugeback</a><a href="./method.html">Method</a><a href="./checks.html">Test pack</a><a href="./trial.html">Trial plan</a><a href="./audit.html">Audit guide</a><a href="./privacy.html">Privacy</a><a href="./terms.html">Terms</a><a href="./release.html">Offline app</a></footer>
 <dialog id="detail" aria-labelledby="dialogTitle"><div class="dialog-head"><span id="context">Sample case</span><button aria-label="Close" data-close><i data-icon="close"></i></button></div><div id="content"></div></dialog>
 </body></html>

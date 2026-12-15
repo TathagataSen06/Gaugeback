@@ -22,3 +22,25 @@
  #pResult .profile-table td:first-child:before{display:none}
  #pExport{white-space:normal;font-size:12px}
 }
+
+#formats{text-align:right;font-size:12px;color:#58545e;line-height:1.55;margin:-4px 0 12px}
+.orientation{font-size:.84rem;margin:12px 0 0;color:#45404f;line-height:1.5}
+.orientation summary{cursor:pointer;padding:3px 0}
+.orientation[open]{background:#f8f7fb;padding:13px 18px 18px;border-radius:15px}
+.orientation>div{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px 28px;margin:12px 0}
+.orientation p{margin:0}
+.verify-lines{margin:16px 0;overflow-wrap:anywhere}
+.verify-lines section{display:grid;grid-template-columns:1.2fr 1.35fr .45fr;gap:14px;padding:12px 0;border-top:1px solid #ebe8ef;align-items:center;font-size:13px}
+.verified{color:#28654b}.failed{color:#96291d}
+@media(max-width:760px){#formats{text-align:left}.orientation>div,.verify-lines section{grid-template-columns:1fr;gap:6px}.orientation>div{gap:12px}}
+
+#snapshot{margin:18px 0;padding:13px 16px;border:1px solid #dfdce5;border-radius:14px;background:#faf9fc;line-height:1.5}
+#snapshot summary{cursor:pointer;color:#332a42;font-weight:bold;font-size:14px}
+#snapshot label{font-size:13px;display:block;font-weight:normal;margin:10px 0}
+#snapshot .tick{display:flex}
+#snapshot input:not([type=checkbox]),#snapshot select,#snapshot textarea{margin:5px 0 0;background:white;width:100%;min-width:0;display:block;height:auto;font-size:14px;line-height:1.4;padding:10px;color:#2a2632;border:1px solid #dbd8df;border-radius:8px}
+#snapshot textarea{resize:vertical}
+.snapshot-fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 12px}
+#snapState{overflow-wrap:anywhere;color:#51436e;font-size:.88rem;margin-top:10px}
+#snapState code{white-space:normal;overflow-wrap:anywhere;user-select:all}
+@media(max-width:650px){.snapshot-fields{grid-template-columns:100%}#makeSnapshot{white-space:normal}}

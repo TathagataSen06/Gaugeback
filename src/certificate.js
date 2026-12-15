@@ -39,7 +39,7 @@ async function certificateText(file){
 }
 function certificateDialog(){
  const fileMode=location.protocol!=='file:';
- popup('Check a certificate','<p>Use synthetic examples here. Keep actual certificates on a shop-approved offline workstation. Readings stay in this browser.</p>'+
+ popup('Check a certificate','<p>{{usage}} Only a single labelled, signed error is supported. The quality owner must verify the measurement point.</p>'+
   (fileMode?'<label>Text PDF · up to 5 MB and 10 pages<input id="certPDF" type="file" accept=".pdf,application/pdf"></label>':'<p>Paste the two labelled lines from a locally opened report.</p>')+
   '<label>Certificate text<textarea id="certRaw" rows="6" maxlength="80000" placeholder="Gauge ID: MC-07&#10;As-found error: +0.025 mm"></textarea></label>'+
   '<p>Use a signed as-found error only. A correction has the opposite sign. For multiple points, check the applicable range manually. This tool does not check certificate authenticity or select an inspection window.</p>'+

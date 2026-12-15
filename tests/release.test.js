@@ -61,7 +61,7 @@ test('release hash identifies the exact published offline bytes', {skip:!built},
  assert.match(read('workspace.html'),/Practice data only/);
 });
 test('release pages link locally to real assets and reflect computed disagreements',{skip:!built},()=>{
- const names=['index','demo','privacy','terms','method','report','audit','release'];
+ const names=['index','checks','trial','demo','privacy','terms','method','report','audit','release'];
  const sitemap=read('sitemap.xml');
  for(const name of names){
   const page=read(name+'.html');

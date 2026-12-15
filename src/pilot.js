@@ -68,7 +68,8 @@ function compareResults(res,sample,practice){
  <div class="pilot-time">${[['original','Original total'],['preparation','Preparation'],['review','Replay + checks']].map(([key,label])=>`<label>${label}<input type="number" inputmode="numeric" name="${key}" min="${key==='preparation'?0:1}" max="999999" step="1" placeholder="—"></label>`).join('')}</div>
  <div role="status" id="elapsed"></div>
  <p class="fineprint">The summary contains counts and optional times only. Even totals may be sensitive. Share only with permission. The detailed CSV stays with the shop.</p>
- <div class="pilot-end"><button type="button" class="btn" data-action="compare">Back</button><button type="submit" class="btn primary">Save summary without IDs</button></div></form>`,true);
+ ${practice?'':snapshotPanel()}<div class="pilot-end"><button type="button" class="btn" data-action="compare">Back</button><button type="submit" class="btn primary">Save summary without IDs</button></div></form>`,true);
+ if(!practice)hookSnapshot(res,sample);
  const f=$('#timeForm'),inputs=()=>Object.fromEntries(new FormData(f));
  $('#downloadComparison').onclick=()=>save('Gaugeback-comparison-local.csv',comparison.detailCSV(res),'text/csv');
  f.oninput=()=>{

@@ -3,7 +3,7 @@ const company=document.querySelector('#company');
 let token=location.hash.slice(1);
 history.replaceState(null,'',location.pathname);
 const rows=document.querySelector('#rows'), note=document.querySelector('#note'), refresh=document.querySelector('#refresh');
-const words={support:'Product support',privacy:'Privacy or deletion request',shop:'Manufacturer',lab:'Calibration lab',other:'Other',feedback:'Feedback by email',interview:'10-minute interview',pilot:'Pilot discussion',trace:'Traceability',calibration:'Calibration',comparison:'Archived review',new:'New',contacted:'Contacted',closed:'Closed',stop:'Do not contact'};
+const words={review:'Synthetic test pack review',support:'Product support',privacy:'Privacy or deletion request',shop:'Manufacturer',lab:'Calibration lab',other:'Other',feedback:'Feedback by email',interview:'10-minute interview',pilot:'Pilot discussion',trace:'Traceability',calibration:'Calibration',comparison:'Archived review',new:'New',contacted:'Contacted',closed:'Closed',stop:'Do not contact'};
 function element(parent,kind,label){
   const item=document.createElement(kind); item.textContent=label; parent.append(item);return item;
 }

@@ -58,6 +58,7 @@ const profiles=(gb=>{
    check([id,lot,feature].every(gb.validId)&&(!gauge||gb.validId(gauge))&&(!sheet||gb.validId(sheet))&&(gauge||sheet),at+'check identifiers and include a gauge or sheet.');
    check(gb.validDate(date),at+'use a valid YYYY-MM-DD date.');
    check(!seen.has(id),at+'use one unique reading ID across all characteristics.');seen.add(id);
+   check(!/^(?:go|no[- ]?go|pass|fail|yes|no|ok|ng)$/i.test(reading),at+'go/no-go and pass/fail results cannot be evaluated numerically.');
    const [v,l,h]=[reading,lower,upper].map(s=>dimension(s,unit,at+'reading or limit'));
    check(h>l&&v>=l&&v<=h,at+'use accepted readings and ordered inclusive limits.');
    const [lo,hi,margin]=[a,b,m].map(s=>bound(s,at));

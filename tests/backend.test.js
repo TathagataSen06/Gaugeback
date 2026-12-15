@@ -98,6 +98,13 @@ test('first write, idempotency, owner state, suppression, erasure',async()=>{
  await transact(update({id,version:3,status:'erase'}),d);
  assert.equal((await rows()).length,0);
 });
+test('review opt-in stays separate from a shop interview, pilot and approval',async()=>{
+ const driver=fake();
+ await transact(insert(sample(undefined,{purpose:'review',role:'lab'}),'test'),driver);
+ const {requests}=await transact(view,driver);
+ assert.equal(requests.length,1);
+ assert.equal(requests[0].purpose,'review');assert.equal(requests[0].status,'new');
+});
 test('competing updates retry without discarding either contact',async()=>{
  const d=fake();
  await Promise.all(['a','b'].map(name=>transact(insert(sample(name+'@example.invalid'),'test'),d)));
