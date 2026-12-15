@@ -3,7 +3,7 @@ const assert=require('node:assert/strict');
 const crypto=require('node:crypto');
 const fs=require('node:fs');
 const {issue,secret,checkTicket,mac}=require('../server/http');
-const {transact,open,seal}=require('../server/storage');
+const {transact,open,seal,cleanInbox}=require('../server/storage');
 const {view,update,insert,parseRequest}=require('../server/requests');
 const api={inbox:require('../api/inbox'),requests:require('../api/requests'),replay:require('../api/replay'),health:require('../api/health')};
 process.env.GB_DATA_KEY=crypto.randomBytes(32).toString('hex');
@@ -90,6 +90,11 @@ test('first write, idempotency, owner state, suppression, erasure',async()=>{
  await transact(update({id,version:2,status:'stop'}),d);
  await submit(sample(undefined,{purpose:'pilot'}));
  assert.equal((await rows()).length,1);
+ await submit(sample(undefined,{purpose:'support'}));
+ assert.equal((await rows()).length,1);
+ await submit(sample(undefined,{purpose:'privacy'}));
+ assert.equal((await rows()).length,2);
+ assert.equal((await rows())[0].purpose,'privacy');
  await transact(update({id,version:3,status:'erase'}),d);
  assert.equal((await rows()).length,0);
 });
@@ -104,6 +109,18 @@ test('hourly cap, no raw addresses for rate keys, record expiry',async()=>{
  await assert.rejects(transact(insert(sample(),'192.0.2.1'),d,now),{status:429});
  assert(!JSON.stringify(open(d.bytes())).includes('192.0.2.1'));
  assert.equal((await transact(view,d,now+91*86400000)).requests.length,0);
+});
+test('maintenance purges at 90 days during inactivity, keeps newer rows and is repeatable',async()=>{
+ const d=fake(),start=Date.now(),limit=90*86400000;
+ await cleanInbox(d,start);assert.equal(d.bytes(),undefined);
+ await transact(insert(sample('old@example.invalid'),'test'),d,start);
+ await transact(insert(sample('new@example.invalid'),'test'),d,start+1000);
+ await cleanInbox(d,start+limit-1);assert.equal(open(d.bytes()).rows.length,2);
+ await cleanInbox(d,start+limit);
+ assert.deepEqual(open(d.bytes()).rows.map(r=>r.email),['new@example.invalid']);
+ assert.deepEqual(open(d.bytes()).limits,{});
+ const prior=d.bytes();await cleanInbox(d,start+limit);assert.equal(d.bytes(),prior);
+ await cleanInbox(d,start+limit+1000);assert.equal(open(d.bytes()).rows.length,0);
 });
 test('missing production configuration blocks requests and storage',async()=>{
  const old=secret();delete process.env.GB_DATA_KEY;

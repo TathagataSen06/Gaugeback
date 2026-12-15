@@ -1,1 +1,24 @@
 .clip-case{background:linear-gradient(110deg,#fff0e3,#fff2f6 58%,#f0ebff);border:1px solid #2716370c;padding:13px 17px;margin-bottom:16px;display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;border-radius:18px;font-size:14px;line-height:1.5}.clip-case span,.clip-case small{display:block}.clip-case button{white-space:normal}.cert-link{margin-top:12px}#certRaw{display:block;width:100%;padding:12px;font:14px/1.6 monospace;border-radius:12px;border:1px solid #dedbe2}#certApply:disabled{opacity:.5;cursor:not-allowed}.stage-log{border:0;padding:0;margin:18px 0}.stage-log legend{font-weight:700}.stage-log .tick{margin:12px 0;display:flex;gap:10px;align-items:baseline}.stage-log input{width:auto;flex:none}.stage-log select{max-width:100%}
+
+.scope-note{background:#faf7ff;border:1px solid #ede6f7;padding:10px 16px;border-radius:13px;display:flex;gap:6px 16px;flex-wrap:wrap;align-items:center;font-size:13px;color:#49395f;margin-top:12px}
+.scope-note a{margin-left:auto;text-decoration:underline;color:inherit;text-underline-offset:3px}
+.profile-buttons{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.profile-help{margin:18px auto;font-size:14px}.profile-help summary{cursor:pointer}
+.profile-table{overflow:auto;margin:16px 0;max-height:295px;border:1px solid #eae7ef;border-radius:12px}
+.profile-table table{width:100%;font-size:13px;border-collapse:collapse;white-space:nowrap}
+.profile-table :is(th,td){padding:10px 12px;text-align:left;border-bottom:1px solid #efedf1}
+.profile-table th{color:#554963;position:sticky;top:0;background:#faf7ff;z-index:1}
+#pResult .status{white-space:nowrap}
+@media(max-width:650px){.scope-note{font-size:12px}.scope-note a{margin:0}}
+
+@media(max-width:600px){
+ #pResult .profile-table{max-height:320px}
+ #pResult .profile-table table,#pResult .profile-table tbody{display:block}
+ #pResult .profile-table thead{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+ #pResult .profile-table tr{display:flex;align-items:center;flex-wrap:wrap;gap:6px 12px;border-bottom:1px solid #e8e5ec;padding:10px}
+ #pResult .profile-table td{padding:0;border:0;display:inline-flex;gap:3px;align-items:center;font-size:12px;white-space:normal;overflow-wrap:anywhere}
+ #pResult .profile-table td:first-child{font-weight:bold;font-size:14px;width:100%}
+ #pResult .profile-table td:before{content:attr(data-name);color:#635872}
+ #pResult .profile-table td:first-child:before{display:none}
+ #pExport{white-space:normal;font-size:12px}
+}

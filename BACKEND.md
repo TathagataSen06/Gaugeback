@@ -19,7 +19,7 @@ npm run workstation
 ```
 
 1. Open the private address printed by the terminal on that computer. It binds to `127.0.0.1` on a random port. Keep this terminal private. Reopen the printed address after a page reload. Stop the service with Ctrl+C.
-2. Check the shaft example first. Choose **Local cases** and **Replay on this workstation**. With the default shaft settings expect 25 flagged and 14 unlinked readings. Use **Import CSV** for an approved copy with the [inspection columns](README.md#review-an-inspection-log).
+2. With dependencies installed, check the cap example first. Expect 4 flagged and 6 unlinked readings. The legacy dist fallback without dependencies starts with shafts, 25 flagged and 14 unlinked readings. Choose **Local cases** and **Replay on this workstation**. Use **Import file** for an approved copy with the [inspection columns](README.md#review-an-inspection-log).
 3. Enter a short de-identified label and choose **Save case locally**. Use **Save revision** after changes. Reopening an older revision allows saving a separate case. A stale write or deletion returns a conflict. Reopen the newest version before proceeding.
 4. **Export results** produces a plain CSV. Treat it and any JSON or HTML downloads as sensitive. **Delete case** removes every active revision. Deleted records can remain in the last seven backups and earlier downloads. See [workstation recovery](TEAMS.md#private-inspection-cases).
 
@@ -47,7 +47,7 @@ Vercel builds the public assets with `npm run build` and runs Node.js functions 
 POSTs require the production origin, `X-Gaugeback: 1` and JSON bodies up to 2 KiB. The server validates the exact fields and rejects files and extra data. See [request tests](tests/backend.test.js) for examples. The origin check limits browser calls. Owner access additionally requires a valid signed token.
 
 | `/api/team` | POST | Company accounts, handoffs, roles, activity and board recovery. |
-| `/api/team-backup` | GET | Scheduled company snapshots with a private cron credential. |
+| `/api/team-backup` | GET | Scheduled company snapshots and an independent encrypted inbox sweep with a private cron credential. |
 
 ### Deployment and secrets
 
@@ -59,7 +59,7 @@ POSTs require the production origin, `X-Gaugeback: 1` and JSON bodies up to 2 Ki
 
 ### Capacity and boundaries
 
-The research inbox is one bounded AES-256-GCM encrypted object in private Vercel Blob with conditional writes and conflict retries. The service suppresses repeats for the same address and purpose within 24 hours. It caps accepted submissions at five per hourly source bucket, 40 total per hour and 300 stored requests. A keyed source hash is used for the application rate counter. Infrastructure logs are separate from the inbox. Stop markers and requests expire after 90 days on the next successful storage operation. No scheduled purge runs during inactivity.
+The research inbox is one bounded AES-256-GCM encrypted object in private Vercel Blob with conditional writes and conflict retries. The service suppresses repeats for the same address and purpose within 24 hours. It caps accepted submissions at five per hourly source bucket, 40 total per hour and 300 stored requests. A keyed source hash is used for the application rate counter. Infrastructure logs are separate from the inbox. Each request, including any stop status, expires 90 days after creation. Expired requests are filtered on every successful transaction. The authenticated daily maintenance route also rewrites the active inbox without expired records and clears outdated hourly counters. Verify daily executions of /api/team-backup in production logs. A failed maintenance run returns an error and removal may be delayed until the next successful transaction or run. Inbox retention does not govern separate email, exports or infrastructure logs.
 
 This is a small research prototype. Keep usage within [Vercel Hobby limits](https://vercel.com/docs/plans/hobby) and [Blob allowances](https://vercel.com/docs/vercel-blob/usage-and-pricing). Exhausting a free allowance can interrupt service. The local workstation can continue offline. Review hosting terms and capacity before any commercial rollout.
 

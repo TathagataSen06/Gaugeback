@@ -10,9 +10,9 @@ See the [backend and workstation guide](BACKEND.md) for the private inbox, API, 
 
 Watch the [captioned 90-second demo](https://gaugeback.vercel.app/demo.html) or [open the case directly](https://gaugeback.vercel.app/workspace.html?open=closures). See [the field guide](FIELDWORK.md) for the worked example, interview prompts and supervised replay protocol.
 
-For the current offline build, [download the single HTML app](https://gaugeback.vercel.app/Gaugeback-offline.html). Select the dataset name and choose Moulded caps. The checked-in dist folder is a legacy snapshot. With Node 24, run `npm ci --ignore-scripts`, then `npm run build` for the current public-demo folder or `npm run workstation` for loopback-only access. Run `npm test` for verification. The deployment compiles both workspaces from source. The legacy static package can be rebuilt with `node build.js` and zip.
+For the current offline build, [check the version and SHA-256](https://gaugeback.vercel.app/release.html). The current workspace opens Moulded caps by default. The checked-in dist folder is a legacy snapshot. With Node 24, run `npm ci --ignore-scripts`, then `npm run build` for the current public-demo folder or `npm run workstation` for loopback-only access. Run `npm test` for verification. The deployment compiles both workspaces from source. The legacy static package can be rebuilt with `node build.js` and zip.
 
-The importer accepts a visible, values-only Excel .xlsx worksheet with headings in the first row, up to 8 MB compressed and 24 MB of supported XML. Store all identifiers as text. Use plain mm values and ISO or Excel calendar dates. Remove formulas, hidden rows, merges and external links. Compare the preview with your source. The independent archive still uses CSV.
+The importer accepts a visible, values-only Excel .xlsx worksheet with headings in the first row, up to 8 MB compressed and 24 MB of supported XML. Store all identifiers as text. Use plain measurements and ISO or Excel calendar dates. In the standard review, choose mm or inches for all three dimensions. Standard exports use mm. For multiple characteristics, mixed units and per-reading error bounds, choose **Import file → Review several characteristics or units**. Use the profile CSV headings exactly, with ISO dates, a unique ID per reading, mm or in per row and three signed scenario fields in µm (margin must be nonnegative). Every row is included in that separate evaluation. Export the profile results before closing the dialog. Remove formulas, hidden rows, merges and external links. Compare the preview with your source. The independent archive still uses CSV.
 
 The certificate helper can read short text PDFs on the hosted example or the installed local workstation. The disconnected HTML supports pasting printed text. Use one line each for `Gauge ID: MC-07` and `As-found error: +0.025 mm`. The helper requires an exact gauge match and a signed value, plus human review before applying the error. No OCR, table interpretation, authentication or automatic selection of a date window. Use synthetic examples online and keep all shop records offline.
 
@@ -22,24 +22,22 @@ Read the [team setup and recovery guide](TEAMS.md) for factory permissions, shar
 
 ## Try it without installing anything
 
-1. In GitHub, choose **Code → Download ZIP** and extract the folder.
-2. Open **`dist/index.html`** for the landing page and guided demo. To take the workspace to another computer, copy just **`dist/Gaugeback-offline.html`** and open it in a browser.
-3. Start with **Demo · Shafts** or choose **Public data** to explore a published study. On a small screen, open **More tools → Public datasets**.
-
-The shaft example and reviewer profiles are fictional. Use a qualified reviewer to check any assumptions and source records. A flag indicates a measurement to investigate. It cannot establish a part's actual condition or authorize a release.
+1. [Open the practice case](https://gaugeback.vercel.app/workspace.html?open=closures) with the supplied synthetic data. The website is for practice only.
+2. Follow the [sample report](https://gaugeback.vercel.app/report.html) and [worked calculation](https://gaugeback.vercel.app/method.html).
+3. For a supervised, authorised evaluation of one historical case, keep the offline copy on an approved disconnected computer. Never transfer the source records.
 
 ## One check you can reproduce
 
-In the shaft example, choose `MX-204`, 1–20 November 2026, a **+25 µm** reading error, a **2 µm** margin and drift from zero. Of 380 synthetic measurements, the expected results are as follows.
+In the cap example, use MC-07, 2–5 November 2026, a +25 µm reading error, a 2 µm margin and drift from zero. Of the 120 synthetic measurements only 90 are in scope.
 
-| Result | Readings |
-| --- | ---: |
-| Flagged for review | 25 |
-| Within limits across this scenario | 161 |
-| Missing a gauge ID | 14 |
-| Outside the selected scope | 180 |
+| Result | Initially | After simulated link |
+| --- | ---: | ---: |
+| Flagged for review | 4 | 6 |
+| Within limits across this scenario | 80 | 84 |
+| Missing a gauge ID | 6 | 0 |
+| Outside the selected scope | 30 | 30 |
 
-The six readings on sheet `TR-889` lack a gauge ID. In the demonstration, linking that sheet to `MX-204` moves three into the flagged set and three into the within-limits set. On a real case, verify the sheet before linking it.
+Confirm the practice register entry for QC-18, then compare with the practice archive. The two sets of six flags differ at C052 and C053. A reviewer must investigate those differences.
 
 ## Public measurement studies
 
@@ -70,7 +68,7 @@ Edit `src/`, then rebuild to refresh `dist/`. The same [calculation engine](src/
 
 ## Review an inspection log
 
-Choose a CSV or saved JSON case. The file stays in memory until you export the case. Set inclusive dates, gauge, signed reading error and scenario margin. Use Evidence queue to recover missing IDs only from verified records. Sheet links affect all originally blank IDs for that sheet, regardless of date. Exports are plain editable files. They are not authenticated or tamper-evident.
+Choose a CSV, a plain XLSX worksheet or a saved JSON case. The file stays in memory until you export the case. Set inclusive dates, gauge, signed reading error and scenario margin. Use Evidence queue to recover missing IDs only from verified records. Sheet links affect all originally blank IDs for that sheet, regardless of date. Exports are plain editable files. They are not authenticated or tamper-evident.
 
 Use the following column names.
 

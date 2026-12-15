@@ -6,6 +6,11 @@ if(study==='optics'||study==='probes'){
 }
 if(study==='pins'||study==='shafts')form.elements.role.value='shop';
 if(study==='comparison')form.elements.topic.value='comparison';
+const purpose=new URLSearchParams(location.search).get('purpose');
+if(['support','privacy'].includes(purpose)){
+ form.elements.purpose.value=purpose;
+ form.elements.role.value='other';form.elements.topic.value='other';
+}
 let ticket;
 async function ready(){
   try{

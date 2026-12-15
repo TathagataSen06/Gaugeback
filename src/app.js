@@ -63,7 +63,7 @@ function practiceStrip(){
 const sourceText=()=>isClosures()?'Practice · Moulded caps':demo()?'Demo · Shafts':rings()?'Benchmark · Rings':source;
 function header(){
  $$('.views button').forEach(el=>el.setAttribute('aria-current',el.dataset.action===view?'page':'false'));
- $('#head').innerHTML=`<div class="heading"><h1>${{replay:'Calibration replay',fleet:'Gauge fleet',records:'Inspection records'}[view]}</h1><button class="dataset" data-action="source">${icon('stack',16)}<span>${esc(sourceText())}</span>${icon('down',15)}</button></div>
+ $('#head').innerHTML=`<div class="heading"><h1>${{replay:'Gauge review',fleet:'Gauge fleet',records:'Inspection records'}[view]}</h1><button class="dataset" data-action="source">${icon('stack',16)}<span>${esc(sourceText())}</span>${icon('down',15)}</button></div>
  <div class="actions"><button class="btn" data-action="dates">${icon('calendar',17)}${date(c.from,c.from.slice(0,4)!==c.to.slice(0,4))} – ${date(c.to,true)}${icon('down',15)}</button><button class="btn primary" data-action="export">${icon('file',17)}Export report</button></div>`;
  $('#device').innerHTML=`<button data-action="gauge" class="instrument"><span class="gauge"><b>${esc(c.gauge)}</b>${icon('down',16)}</span><small>${demo()?'Outside micrometer':rings()?'Bore gauge':'Dimensional gauge'}</small>${demo()||rings()?instrumentArt(rings()):''}</button>`;
  $('#people').innerHTML=demo()?`<button data-action="team"><span class="faces">${[0,1,2].map(i=>'<span class="portrait" style="--i:'+i+'"></span>').join('')}</span>Sample team</button>`:'';
@@ -88,7 +88,7 @@ function render(){
 }
 function slider(key,label,start,end){
  let extent=Math.max(Math.abs(c[key]),end);let min=start===0?0:-extent;
- return `<div class="slider"><div class="line"><label for="${key}">${label}</label><button class="readout" id="${key}Val" data-action="exact" aria-label="Edit ${label.toLowerCase()}"></button></div>
+ return `<div class="slider"><div class="line"><label for="${key}">${label}</label><button class="readout" id="${key}Val" data-action="exact" title="Edit ${label.toLowerCase()}"></button></div>
  <input type="range" id="${key}" min="${min}" max="${extent}" step="1" value="${c[key]}">
  <div class="ticks"><span>${signed(min)}</span><span>${(extent+min)/2000}</span><span>${key==='err'?'+':''}${extent/1000}</span></div></div>`;
 }
@@ -97,6 +97,7 @@ function refresh(){
  for(let key of ['err','margin']){
   const el=$('#'+key),x=c[key],min=+el.min,max=+el.max,pct=v=>100*(v-min)/(max-min)+'%';
   $('#'+key+'Val').innerHTML=(key==='err'?signed(x):'±'+x/1000)+' <span>µm</span>';
+  const readout=$('#'+key+'Val');readout.setAttribute('aria-label',readout.title+' '+readout.textContent);
   el.style.setProperty('--a',pct(Math.min(0,x)));el.style.setProperty('--b',pct(Math.max(0,x)));
   el.setAttribute('aria-valuetext',x/1000+' micrometres');
  }
@@ -214,7 +215,7 @@ function resolve(t){
  ${submit('Link readings')}</form>`);
 }
 function log(){
- popup('Link history',`<p>Updates belong to this case. Save a case file before closing the tab to keep the history.</p>
+ popup('Gauge links',`<p>Updates belong to this case. Save a case file before closing the tab to keep the history.</p>
  ${[...links].map(([sheet,gauge],i)=>`<div class="line entry"><b>${esc(sheet)} · ${esc(gauge)}</b><button class="link" data-action="unlink" data-i="${i}">Undo link</button></div>`).join('')}
  ${events.length?[...events].reverse().map(e=>`<article><b>${esc(e.sheet)} · ${esc(e.gauge||'Unlinked')}</b><p>${esc(e.note)}</p><small>${esc(e.time)}</small></article>`).join(''):'<p>No gauge links have been changed yet.</p>'}`);
 }
@@ -225,18 +226,18 @@ function guide(){
  <h3>What the colours mean</h3>
  ${[['flag','The calculated range extends beyond at least one limit. Review the reading.'],['gap','The tool ID is blank. The sheet may identify the tool. The queue prioritizes possible flags using the known gauges in each lot.'],['stable','The range stays within the inclusive limits under your assumptions.']].map(([s,d])=>`<div class="explain">${chip(s)}<p>${d}</p></div>`).join('')}
  <h3>Which sheet comes first?</h3><p>For each possible flag, add one to the number of matching gauge readings in its lot and divide by the number of linked readings in that lot plus two. Add those weights for the sheet. This gives a ranking only. It never fills in a gauge ID. Ties use possible flags, then sheet size and ID.</p><button class="link" data-action="control">When lot history misleads</button><p>Imported data starts in file order. Under Evidence queue you can also order by possible flags or by lot history. Run the drill to compare before relying on the order. These controls never change classifications.</p>
- <h3>Compare a closed case</h3><p>Open Compare and load the original independent review after replaying an approved file. Check scope and differences with the quality owner. Only the optional summary omits IDs.</p><button class="link" data-action="practice">Try the comparison</button>
- <h3>Error direction</h3><p>A positive error means the tool reads high. We subtract the error from the recorded reading. A recorded 25.000 mm with a +25 µm error gives 24.975 mm before adding any margin.</p>
+ <h3>Compare a closed case</h3><p>Open Compare IDs with a simulated archive. Use only the offline app for any authorised closed case. Check scope and differences with the quality owner. Only the optional summary omits IDs.</p><button class="link" data-action="practice">Try the comparison</button>
+ <h3>Error direction</h3><p>A positive error means the tool reads high. We subtract the error from the recorded reading. A recorded 27.968 mm with a +25 µm error gives 27.943 mm before adding any margin.</p>
  <p>“Include drift from zero” tests every error between zero and your setting. Turn it off to test a constant offset. Extra margin widens both ends. Select either error or margin value for exact values. The margin is a scenario input. Assess measurement uncertainty separately.</p>
- <p>The latest calibration cannot establish the error history. Use bounds supported by evidence. The model assumes a uniform additive error for one dimensional characteristic per row. It cannot handle varying errors by position, temperature, time or instrument range.</p>
+ <p>The latest calibration cannot establish the error history. Use bounds supported by evidence. The standard review uses one additive error range. For several characteristics or errors that vary by date or position, assign bounds explicitly to each reading.</p><button class="btn" data-action="profiles">Open profile review</button><p>Neither review infers how the instrument drifted.</p>
  <h3>Limits of the result</h3><p>Confirm that the data covers every use and that IDs and limits are correct. Missing tools are candidates for every gauge in the same date window. The grid wraps after 20 readings per lot. Gauge fleet includes a blind drill to test the queue on completed sheets. A flag is a reason for qualified review. This tool cannot authorize release, recall or changes to containment.</p>
  <h3>Current source</h3><p>${sourceDetails()}</p>${rings()?refs:''}<p>Processing stays in memory. Save a case file before closing or replacing the data.</p><button class="btn" data-action="offline">Offline tools</button>`,true)
 }
 function importDialog(){
- popup('Import inspection data',`<p>Check a CSV or a plain Excel worksheet (.xlsx) before replacing your case, or restore a saved JSON case with its evidence notes. Files are read on this device.</p>
+ popup('Import inspection data',`<p><b>{{usage}}</b></p><button class="choice" data-action="profiles"><b>Review several characteristics or units →</b><br>Use a separate error range per reading, in mm or inches.</button><p>Check a CSV or a plain Excel worksheet (.xlsx) before replacing your case, or restore a saved JSON case with its evidence notes. Files are read on this device.</p>
  <button class="drop" id="drop" data-action="pick">${icon('upload',26)}<b>Choose a file or drop it here</b><small>Up to 50,000 rows · 8 MB CSV or XLSX · 24 MB case</small></button>
  <div class="pilot-end quick-import"><button class="btn" data-action="tryimport">Try a practice CSV</button><button class="link" data-action="template">Download CSV template</button></div>
- <p>Use millimetres, a unique reading ID and inclusive limits. Dates default to YYYY-MM-DD. Select day-first or month-first for dates with slashes. Keep the gauge cell empty when unknown and supply a sheet ID. Each sheet must use one gauge for its missing entries.</p>
+ <p>For one characteristic, choose millimetres or inches. Use a unique reading ID and inclusive limits. Dates default to YYYY-MM-DD. Select day-first or month-first for dates with slashes. Keep the gauge cell empty when unknown and supply a sheet ID. Each sheet must use one gauge for its missing entries.</p>
  <p>Template headings</p><small>You can match other column names after choosing your file.</small><code>${GB.columns.join(', ')}</code>
  <p>New inspections start with +25 µm and a 2 µm margin. Set your own bounds before reviewing. Opening a checked file or restoring JSON replaces the current case.</p>${dirty?'<button class="btn" data-action="save">Save current case first</button>':''}`);
  const drop=$('#drop');drop.ondragover=e=>{e.preventDefault();drop.classList.add('over')};drop.ondragleave=()=>drop.classList.remove('over');drop.ondrop=e=>{e.preventDefault();drop.classList.remove('over');readFile(e.dataTransfer.files[0])};
@@ -264,7 +265,7 @@ function report(){
  return `<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Gaugeback review · ${esc(c.gauge)}</title>
  <style>body{margin:5% auto;padding:0 20px;max-width:960px;color:#171719;font:16px/1.5 Arial,sans-serif;overflow-wrap:anywhere}header,b,a{color:#18161b}header{font-weight:bold;letter-spacing:.08em}h1{font-size:clamp(28px,4vw,46px);line-height:1.1;letter-spacing:-.052em}h2{font-size:21px;margin:32px 0 6px;break-after:avoid}table{width:100%;font-size:14px;border-collapse:collapse;display:block;overflow:auto}td{padding:8px;border-bottom:1px solid #ebe8eb}thead{background:#f6f5f6;font-weight:bold}tr{break-inside:avoid}aside{padding:16px;background:linear-gradient(108deg,#ffe3cd,#fbe0ed,#e5ddfc);border-radius:14px} @media print{table{display:table;font-size:9pt}body{font-size:10pt}td{padding:5px}thead{display:table-header-group}}</style>
  <header>Gaugeback · Quality review</header><h1>Calibration replay · ${esc(c.gauge)}</h1>
- <p>${c.from} through ${c.to}, inclusive · ${esc(sourceText())}<br>Generated ${new Date().toISOString()} · Engine GB-1</p>
+ <p>${c.from} through ${c.to}, inclusive · ${esc(sourceText())}<br>Generated ${new Date().toISOString()} · Engine GB-1 · App v{{version}}</p>
  <aside>${r.visible.length} in scope &nbsp; / &nbsp; <b>${r.counts.flag} flagged</b> &nbsp; / &nbsp; ${r.counts.gap} unlinked &nbsp; / &nbsp; ${r.counts.stable} unchanged &nbsp; / &nbsp; ${r.counts.out} outside scope</aside>
  <p>${sourceDetails()}</p>${rings()?refs:''}
  <h2>Scenario and limitations</h2><p>Assumed reading error ${signed(c.err)} µm, ${c.drift?'including drift from zero':'constant offset'}, plus ±${c.margin/1000} µm extra margin. Subtract errors from ${signed(r.a)} to ${signed(r.b)} µm from each reading. Flag linked readings if any result falls outside the inclusive limits. Missing gauge IDs are conditional candidates across all gauges in this window.</p>
@@ -288,7 +289,7 @@ function runAction(action,el){
  const i=Number(el.dataset.i);
  switch(action){
  case 'pins':case 'probes':case 'optics':publicPanel(action);break;
- case 'menu':popup('Workspace tools',choice('optics','Public datasets','Explore three NIST studies without changing your case')+choice('method','Review guide','How to read the results')+choice('compare','Compare','Check an independent review')+choice('log','Link history','Review or undo a link')+choice('save','Save case','Download this session as JSON')+choice('offline','Offline tools','Work without a connection'));break;
+ case 'menu':popup('Workspace tools',choice('optics','NIST studies','Explore three NIST studies without changing your case')+choice('method','Review guide','How to read the results')+choice('compare','Compare IDs','Check an independent review')+choice('log','Link history','Review or undo a link')+choice('save','Save case','Download this session as JSON')+choice('offline','Offline tools','Work without a connection'));break;
  case 'team':team();break;
  case 'evidence':jumpToEvidence();break;
  case 'compare':compareDialog();break;
@@ -326,10 +327,11 @@ function runAction(action,el){
  case 'report':save('Gaugeback-review.html',report(),'text/html');break;
  case 'csv':save('Gaugeback-results.csv',GB.output(r,c),'text/csv');break;
  case 'save':save('Gaugeback-case.json',JSON.stringify({version:'GB-1',name:source,csv:src,settings:c,history:events,order:queueMode}),'application/json');dirty=false;break;
- case 'template':save('Gaugeback-template.csv',GB.csv([GB.columns,['S-01','2026-10-01','LT-01','MX-1','T-1','24.971','24.950','25.050'],['S-02','2026-10-02','LT-02','','T-2','25.032','24.950','25.050']]),'text/csv');break;
+ case 'template':save('Gaugeback-template.csv',closures.csv,'text/csv');break;
  case 'sourcecsv':save('Gaugeback-source.csv',src,'text/csv');break;
- case 'offline':popup('Offline tools',`<p>Run the same engine on a disconnected workstation. The offline app includes the same file check and practice data. No case data is bundled.</p>${location.protocol==='file:'?'<b>You are using a local copy.</b>':'<a class="btn primary" download href="./Gaugeback-offline.html">Download offline app</a><h3>Batch processing</h3><p>Save the Node.js script and run it beside your CSV. It writes the result CSV to standard output and the gauge comparison to standard error.</p><code>node gaugeback.cjs checks.csv MX-204 25 2 &gt; results.csv</code><a class="btn" download href="./gaugeback.cjs">Download batch script</a><h3>Source and tests</h3><p>Inspect the calculation engine, rebuild the app or run the tests locally. Requires Node.js 18 or later.</p><a class="btn" download href="./Gaugeback-source.zip">Download source ZIP</a>'}`);break;
+ case 'offline':popup('Offline tools',`<p>Run the same engine on a disconnected workstation. The offline app includes the same file check and practice data. No case data is bundled.</p>${location.protocol==='file:'?'<b>You are using a local copy.</b>':'<a class="btn primary" download href="./Gaugeback-offline.html">Download offline app</a> <a class="btn" href="./release.html">Check version &amp; SHA-256</a><h3>Batch processing</h3><p>Save the Node.js script and run it beside your CSV. It writes the result CSV to standard output and the gauge comparison to standard error.</p><code>node gaugeback.cjs checks.csv MX-204 25 2 &gt; results.csv</code><a class="btn" download href="./gaugeback.cjs">Download batch script</a><h3>Source and tests</h3><p>Inspect the calculation engine, rebuild the app or run the tests locally. Requires Node.js 18 or later.</p><a class="btn" download href="./Gaugeback-source.zip">Download source ZIP</a>'}`);break;
  case 'tryimport':reviewColumns(readiness.example,true);break;
+ case 'profiles':profileDialog();break;
  case 'import':importDialog();break;
  case 'pick':$('#pick').click();break;
  }
@@ -374,4 +376,4 @@ function tooltip(el){
 document.addEventListener('pointerover',e=>{if(e.pointerType!=='touch')tooltip(e.target.closest('.cell,[data-tip]'))});
 document.addEventListener('focusin',e=>tooltip(e.target));
 for(let event of ['focusout','pointerout','scroll'])document.addEventListener(event,()=>tip.hidden=true);
-load(sampleData.demo,'Shaft diameters');
+load(closures.csv,'Practice · Moulded caps',closures.settings);

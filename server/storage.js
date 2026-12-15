@@ -32,7 +32,7 @@ async function transact(change,driver=require('@vercel/blob'),now=Date.now()){
     const previousCount=state.rows.length;
     state.rows=state.rows.filter(row=>row.created>now-90*DAY);
     const {result,write}=change(state,now);
-    if(!write && previousCount===state.rows.length && etag)return result;
+    if(!write && previousCount===state.rows.length && (etag||change===sweep))return result;
     try{
       const created=await driver.put(PATH,seal(state),{
         access:'private',contentType:'application/octet-stream',addRandomSuffix:false,
@@ -50,4 +50,14 @@ async function transact(change,driver=require('@vercel/blob'),now=Date.now()){
   }
   throw new Problem(409,'The inbox changed. Try again.');
 }
-module.exports={transact,seal,open};
+// Sweep stale contacts even when the owner never opens the inbox. Use the same
+// conditional write path as normal operations. Do not return counts or contacts.
+async function cleanInbox(driver,now=Date.now()){
+  return transact(sweep,driver,now);
+}
+function sweep(state,time){
+    const stale=state.limits.hour!==undefined&&state.limits.hour<Math.floor(time/3600000);
+    if(stale)state.limits={};
+    return {write:stale,result:true};
+}
+module.exports={transact,seal,open,cleanInbox};

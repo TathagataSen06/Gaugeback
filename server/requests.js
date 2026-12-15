@@ -7,14 +7,14 @@ function parseRequest(input){
   const id=checkTicket(input.ticket,'form',secret(),1800000);
   requireThat(input.website==='' && input.permission===true,'Please consent to a reply.');
   const {role,purpose,topic}=input;
-  requireThat(['shop','lab','other'].includes(role) && ['interview','pilot','feedback'].includes(purpose)
+  requireThat(['shop','lab','other'].includes(role) && ['interview','pilot','feedback','support','privacy'].includes(purpose)
     && ['trace','calibration','comparison','other'].includes(topic),'Select a role, purpose and topic.');
   requireThat(typeof input.email==='string' && input.email.length<=254,'Check your email.');
   const email=input.email.trim().toLowerCase();
   const [user,host,...excess]=email.split('@');
   requireThat(!excess.length && host?.includes('.') && user.length<=64 && !user.includes('..') &&
     /^[a-z0-9][a-z0-9._+-]*$/.test(user) && !user.endsWith('.') && host.split('.').every(part=>/^[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?$/.test(part))
-    && /^[a-z]{2,63}$/.test(host.split('.').at(-1)),'Enter a valid work email.');
+    && /^[a-z]{2,63}$/.test(host.split('.').at(-1)),'Enter a valid reply email.');
   return {email,role,purpose,topic,id};
 }
 function insert(input,ip){
@@ -30,7 +30,7 @@ function insert(input,ip){
     if(state.rows.some(row=>row.token===token))return {result,write:false};
     requireThat((l.sources[bucket]||0)<5 && l.total<40,'Please try again later.',429);
     const hash=mac(secret(),'email/'+email);
-    const duplicate=state.rows.find(row=>row.contact===hash && (row.status==='stop'||
+    const duplicate=state.rows.find(row=>row.contact===hash && ((row.status==='stop'&&purpose!=='privacy')||
       (row.purpose===purpose && row.created>now-86400000)));
     if(duplicate)return {result,write:false};
     requireThat(state.rows.length<300,'Requests are temporarily paused.',503);

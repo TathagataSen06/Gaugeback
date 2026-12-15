@@ -10,11 +10,11 @@ function pilotRecord(d,counts){
  'Quality owner review   '+({pending:'Pending',open:'Reviewed with open questions',done:'Review complete'}[d.outcome]||'Pending')].join('\n');
 }
 function compareDialog(){
- popup('Compare a closed case',`<p>Check whether your archived review and this replay identify the same readings. Keep both files on the shop’s computer.</p>
+ popup('Compare a closed case',`<p>Check whether your archived review and this replay identify the same readings. <b>{{usage}}</b></p>
  <button class="choice practice" data-action="practice"><span><b>Try a four-reading example</b><small>Two reviews both flag two readings. Can you spot the difference?</small></span>${icon('next',18)}</button>
  <div class="pilot-head"><b>${esc(c.gauge)}</b><span>${c.from} to ${c.to}</span></div>
  <p>${esc(sourceText())} · ${r.counts.flag} flagged · ${r.counts.gap} unlinked<br>Error range ${signed(r.a)} to ${signed(r.b)} µm</p>
- ${isClosures()||demo()||rings()||source==='Practice · CSV'?'<p class="practice-note">This workspace contains a sample. For a supervised replay, first open an approved inspection file and set the gauge, dates and error bounds.</p><button class="btn" data-action="import">Import inspection CSV</button>':''}
+ ${isClosures()||demo()||rings()||source==='Practice · CSV'?'<p class="practice-note">This workspace contains a sample. Real replays require the offline app, a closed case, permission and a shop quality owner present.</p><button class="btn" data-action="import">Open file options</button>':''}
  <h3>Use an independent reference</h3>
  <p>Prepare one row for <strong>every</strong> reading in the original review of this gauge and time window, including unchanged results. Match IDs exactly. Keep the original separate until the replay is complete.</p>
  <code>id,review<br>R01,flag<br>R02,unchanged<br>R03,unknown</code>
@@ -38,6 +38,7 @@ function compareDialog(){
  };
 }
 function compareResults(res,sample,practice){
+ /*PRACTICE_ONLY*/
  const s=res.summary,questions=s.unresolved+s.disagreements;
  const sorted=[...res.details].sort((a,b)=>Number(a.reason.startsWith('agree'))-Number(b.reason.startsWith('agree')));
  const msg=s.compared===0?'No readings could be compared. Check the scope and identifiers.':

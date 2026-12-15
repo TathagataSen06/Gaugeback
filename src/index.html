@@ -6,11 +6,16 @@
 <meta name="theme-color" content="#ffffff">
 <meta name="referrer" content="no-referrer">
 <meta name="description" content="Trace inspection records after a gauge fails calibration. Replay a sample case, review missing gauge IDs and export a report on your device.">
-<title>Gaugeback — Calibration impact review</title>
+<title>Gaugeback | Review past readings after a gauge fails calibration</title>
+<link rel="canonical" href="https://gaugeback.vercel.app/">
+<meta property="og:title" content="Gaugeback | A gauge failed. What’s affected?">
+<meta property="og:description" content="Try 120 simulated cap measurements, follow one missing gauge ID and compare the flagged readings.">
+<meta property="og:type" content="website"><meta property="og:url" content="https://gaugeback.vercel.app/">
 <link rel="icon" href="./mark.svg">
 <link rel="preload" href="./700Bold.woff" as="font" type="font/woff" crossorigin>
 <link rel="stylesheet" href="./motion.css">
 <link rel="stylesheet" href="./home.css">
+<link rel="stylesheet" href="./release.css">
 <script defer src="./sample.js"></script>
 <script defer src="./home.js"></script>
 </head>
@@ -24,26 +29,27 @@
     <div class="more">
       <button aria-expanded="false" aria-controls="downloads" id="resource">Resources <i data-icon="down"></i></button>
       <div class="dropdown" id="downloads" hidden>
-        <a href="./workspace.html?open=optics"><i data-icon="list"></i>Public NIST datasets</a>
-        <a href="./workspace.html?open=method"><i data-icon="book"></i>Review guide</a>
-        <a href="./workspace.html?open=tryimport"><i data-icon="upload"></i>Practice CSV import</a>
-        <a href="./workspace.html?open=practice"><i data-icon="list"></i>Compare reviews</a>
-        <a href="./Gaugeback-offline.html" download><i data-icon="download"></i>Offline app</a>
-        <a href="./Gaugeback-NIST.zip" download><i data-icon="download"></i>Study CSV files</a>
-        <a href="./Gaugeback-source.zip" download><i data-icon="code"></i>Source and tests</a>
+        <a href="./demo.html"><i data-icon="play"></i>90-second walkthrough</a>
+        <a href="./report.html"><i data-icon="file"></i>Sample report</a>
+        <a href="./method.html"><i data-icon="book"></i>Calculation method</a>
+        <a href="./audit.html"><i data-icon="list"></i>Audit guide</a>
+        <a href="./release.html"><i data-icon="download"></i>Offline app</a>
+        <a href="./workspace.html?open=optics"><i data-icon="gauge"></i>NIST studies</a>
+        <a href="./teams.html"><i data-icon="layers"></i>Company workspace</a>
       </div>
     </div>
-    <a href="#faq">FAQ</a>
+    <a href="#about">About</a>
   </nav>
-  <a class="pill small" href="./workspace.html">Open workspace</a>
+  <a class="small contact" href="./feedback.html">Contact builder ↗</a>
   <button class="toggle" aria-label="Navigation menu" aria-expanded="false" aria-controls="menu"><i data-icon="menu"></i></button>
 </header>
 <main id="main">
   <section class="shell hero" aria-labelledby="headline">
-    <h1 id="headline"><span>A gauge failed.</span><span>What’s affected?</span></h1>
+    <div class="lead"><p class="phase">Research prototype · v{{version}} · Not validated for production use</p><h1 id="headline"><span>A gauge failed.</span><span>What’s affected?</span></h1></div>
     <div class="intro">
-      <p>Trace past inspections, spot readings that could cross a limit, and find missing gauge IDs.</p>
-      <button class="pill" data-tour><i data-icon="play"></i>Try the demo</button>
+      <p>Test each past reading against a possible gauge error. See which measurements could cross a limit and where the gauge ID is missing.</p>
+      <a class="pill" href="./workspace.html?open=closures">Try the sample case <span aria-hidden="true">→</span></a>
+      <small>Simulated records only. No installation or sign-up.</small>
     </div>
   </section>
   <section class="shell stage ribbon" aria-label="Interactive sample workspace" id="product">
@@ -57,14 +63,14 @@
           <button data-view="evidence" aria-pressed="false"><i data-icon="layers"></i>Evidence</button>
           <button data-view="reports" aria-pressed="false"><i data-icon="file"></i>Reports</button>
         </div>
-        <a class="sample-note" href="./workspace.html?open=optics"><i data-icon="book"></i>Public data</a>
+        <a class="sample-note" href="./demo.html"><i data-icon="play"></i>Watch demo</a>
       </aside>
       <div class="desk">
         <div class="desk-head">
-          <div class="desk-title"><h2 id="panelTitle">Overview</h2><span class="tag">Sample data</span></div>
+          <div class="desk-title"><h2 id="panelTitle">Overview</h2><span class="tag">Cap diameter · MC-07</span></div>
           <div class="date"><i data-icon="calendar"></i>
             <label for="days" class="sr">Sample review dates</label>
-            <select id="days"><option value="20">Nov 1 – 20, 2026</option><option value="14">Nov 7 – 20, 2026</option><option value="7">Nov 14 – 20, 2026</option></select>
+            <select id="days"><option value="4">2 – 5 Nov 2026</option><option value="3">3 – 5 Nov 2026</option><option value="2">2 – 3 Nov 2026</option></select>
             <i data-icon="down"></i>
           </div>
         </div>
@@ -73,41 +79,54 @@
     </div>
     <noscript>Enable JavaScript to preview the sample case.</noscript>
   </section>
+  <p class="shell stage-note">Synthetic cap inspections · 120 recorded, 90 in scope for MC-07 over the full window. <a href="./demo.html">Watch the 90-second walkthrough</a></p>
   <section id="workflow" class="shell section">
-    <h2>Trace the readings.<br>Check the evidence.</h2>
+    <h2>From one gauge<br>to individual readings.</h2>
     <div class="flow">
       <article>
         <div class="study apricot"><b>+25 µm</b><span>Simulated gauge error</span><div class="sculpture" aria-hidden="true"></div></div>
-        <h3>Replay the inspection</h3>
-        <p>Set the gauge error and see which readings could cross a limit.</p>
+        <h3>Test the error range</h3>
+        <p>The micrometer reads high. Try errors from zero to +25 µm and add a margin of ±2 µm.</p>
         <button class="text-btn" data-tour>Test an error range</button>
       </article>
       <article>
-        <div class="study blush"><div class="sculpture" aria-hidden="true"></div><b>4 sheets</b><span>Missing IDs in the sample</span></div>
+        <div class="study blush"><div class="sculpture" aria-hidden="true"></div><b>1 sheet</b><span>Missing IDs in the sample</span></div>
         <h3>Trace missing IDs</h3>
-        <p>Start with the original sheets most likely to change your review.</p>
+        <p>Six readings on sheet QC-18 lack an instrument ID. See what changes when a reviewer confirms MC-07.</p>
         <button class="text-btn" data-show="evidence">See the evidence queue</button>
       </article>
       <article>
         <div class="study night"><b>1 report</b><span>Assumptions, flags and history</span><div class="sculpture" aria-hidden="true"></div></div>
-        <h3>Document the findings</h3>
-        <p>Save the calculations and evidence for a quality engineer to check.</p>
-        <button class="text-btn" data-show="reports">View report options</button>
+        <h3>Compare the reading IDs</h3>
+        <p>Two reviews each flag six readings, but only five flagged IDs overlap. See where the reviewers disagree.</p>
+        <a class="text-btn" href="./report.html">Read the sample report ↗</a>
       </article>
     </div>
+  </section>
+  <section class="shell proof" id="example">
+    <div><p class="phase">Sample report · Reading C003</p>
+    <h2>Why check a reading that passed?</h2>
+    <p>The recorded diameter was inside the limits. With the assumed gauge error and margin, the lowest possible value falls 9 µm below the lower limit. A quality engineer decides what to do next.</p>
+    <a href="./method.html">Check the calculation</a></div>
+    {{reading}}
   </section>
   <section id="faq" class="shell section faq">
     <h2>Questions<span aria-hidden="true">?</span></h2>
     <div>
-      <details><summary>What happens when a gauge fails calibration?</summary><p>A quality team may need to review earlier inspections made with that gauge. Gaugeback applies the error assumptions you choose to each reading and shows which results could cross a specification limit. The team verifies the evidence and makes the decision.</p></details>
-      <details><summary>What data do I need?</summary><p>Use a CSV of accepted numeric readings in millimetres. Match the reading ID, date, lot, measured value and both limits. You can review the proposed matches before importing. Include the gauge ID or a sheet reference for each reading. Keep each review to one characteristic and instrument range.</p><button class="text-btn" id="template">Download sample CSV</button></details>
-      <details><summary>Do my inspection files leave my computer?</summary><p>The review runs in your browser. The app reads files on your device and keeps the current case in memory. Save your case before closing it. For a disconnected workstation, <a href="./Gaugeback-offline.html" download>download the offline app</a>.</p></details>
-      <details><summary>Does a flag mean a part is defective?</summary><p>No. A flag means a reading could cross a limit under your chosen assumptions. The review cannot establish an instrument’s actual past error. Your quality team checks the scope, uncertainty and original evidence before any product decision.</p></details>
-      <details><summary>Can I try it without company records?</summary><p>Yes. <a href="./workspace.html?open=optics">Try three NIST datasets</a> to reproduce a control chart, test a steel-pin scenario or trace probe IDs. The dashboard uses simulated shaft measurements and illustrative reviewer profiles. <a href="./workspace.html">Open the sample workspace</a> to explore the readings, change the assumptions and export a report.</p></details>
+      <details><summary>How does this fit with a calibration register?</summary><p>Start with the instrument and dates from your existing records. Gaugeback checks individual readings against their own limits, keeps missing IDs visible and compares results by reading ID. Your existing quality system still handles calibration schedules, corrective action and release decisions.</p></details>
+      <details><summary>What data can I try?</summary><p>Use synthetic CSV or Excel (.xlsx) rows with IDs, dates, lots, measured values, specification limits and a gauge or sheet ID. The standard view uses one error range. The <a href="./method.html#profiles">profile review</a> supports several characteristics, inches or millimetres and separate error ranges. <a href="./workspace.html?open=optics">NIST studies</a> are separate examples.</p><button class="text-btn" id="template">Download the cap sample CSV</button></details>
+      <details><summary>Can I use real inspection records?</summary><p>Use only practice data on this site. File calculations run in the browser. For an authorised evaluation of one closed case, the shop’s quality owner should supervise on an approved disconnected computer using the <a href="./release.html">offline app</a>. Keep records and reports there. <a href="./privacy.html">Read the privacy notice</a>.</p></details>
+      <details><summary>Does a flag mean a part is defective?</summary><p>No. The calculation shows what could happen under your assumptions. It cannot establish the instrument’s actual error at an earlier date. Check the evidence and measurement uncertainty before drawing conclusions.</p></details>
+      <details><summary>What can I use in an audit?</summary><p>The <a href="./audit.html">audit guide</a> links the sample report to ISO 9001, IATF 16949 and ISO/IEC 17025. The report cannot establish compliance or replace your organisation’s controlled records.</p></details>
+      <details><summary>What does it cost?</summary><p>The demo and a supervised evaluation of one closed case are free. No production plan, paid support or service guarantee is offered. <a href="./terms.html">See evaluation terms</a>.</p></details>
     </div>
   </section>
-  <section class="shell closing ribbon"><h2>Review your first case.</h2><a class="pill" href="./workspace.html?open=import"><i data-icon="upload"></i>Import CSV</a></section>
+  <section id="about" class="shell builder ribbon"><div><p class="phase">About Gaugeback</p>
+    <h2>Built by Tathagata Sen</h2><p>I’m a computer science student building Gaugeback independently. I’m interested in how a shop traces a measurement back to the exact instrument after a calibration problem.</p>
+    <p>Research prototype. Not validated for production use.</p></div>
+    <div><a href="./feedback.html">Contact me ↗</a><a href="./feedback.html?purpose=support">Request support ↗</a><a href="./release.html">Offline v{{version}} &amp; SHA-256 ↗</a></div>
+  </section>
 </main>
-<footer class="shell"><a class="brand" href="#top"><img src="./mark.svg" alt="" width="29" height="29">Gaugeback</a><a href="./workspace.html?open=method">Review guide</a><a href="./Gaugeback-offline.html" download>Offline app</a><a href="./Gaugeback-source.zip" download>Source and tests</a></footer>
+<footer class="shell"><a class="brand" href="#top"><img src="./mark.svg" alt="" width="29" height="29">Gaugeback</a><a href="./method.html">Method</a><a href="./audit.html">Audit guide</a><a href="./privacy.html">Privacy</a><a href="./terms.html">Terms</a><a href="./release.html">Offline app</a></footer>
 <dialog id="detail" aria-labelledby="dialogTitle"><div class="dialog-head"><span id="context">Sample case</span><button aria-label="Close" data-close><i data-icon="close"></i></button></div><div id="content"></div></dialog>
 </body></html>
